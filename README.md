@@ -10,6 +10,18 @@ those found in the popular [Fira Code](https://github.com/tonsky/FiraCode) font.
 These ligatures were custom created using [Glyphs](https://glyphsapp.com/).
 There are even italic versions of the ligatures.
 
+All 12 faces also include these fixed-length arrows:
+
+```text
+--->  ---->  <---  <----  <-->  <--->  <---->
+===>  ====>  <===  <====  <==>  <===>  <====>
+```
+
+The build uses the checked-in XML. To regenerate these unhinted outlines
+from each face's three-cell arrows, run `python scripts/arrows.py` with
+FontTools installed. Use `--check` to verify them without writing files.
+See the [coverage audit](definitions/README.md) for the Fira Code sample.
+
 ## 🎉 What's New in Version 2.5
 
 <img src="./images/new-ligatures-2.5.png"/>

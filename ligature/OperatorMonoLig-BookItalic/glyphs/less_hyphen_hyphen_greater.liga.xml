@@ -1,0 +1,23 @@
+<Glyph name="less_hyphen_hyphen_greater.liga" lsb="-1562" width="550">
+    <CharString>
+        208 599 rmoveto
+        -54 -53 rlineto
+        217 -219 rlineto
+        -1815 0 rlineto
+        306 211 rlineto
+        -34 61 rlineto
+        -378 -263 rlineto
+        -12 -67 rlineto
+        279 -288 rlineto
+        54 53 rlineto
+        -222 224 rlineto
+        1826 0 rlineto
+        -312 -216 rlineto
+        34 -61 rlineto
+        378 263 rlineto
+        12 68 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>
