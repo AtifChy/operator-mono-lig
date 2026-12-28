@@ -1,36 +1,28 @@
-const fs = require('fs');
-const lig = `<Glyph name="LIG" lsb="0" width="625">
+const fs = require('fs')
+const path = require('path')
+
+for (const face of fs.readdirSync('./ligature')) {
+  const dir = path.join('ligature', face, 'glyphs')
+  const reference = fs.readFileSync(path.join(dir, 'equal_equal.liga.xml'), 'utf8')
+  const width = reference.match(/width="(\d+)"/)[1]
+  const spacers = new Set()
+  for (const file of fs.readdirSync(dir)) {
+    if (!/^[^.]+\.liga\.xml$/.test(file)) continue
+    const components = file.split('.')[0].split('_')
+    for (const name of components.slice(0, -1)) spacers.add(`${name}.spacer`)
+  }
+  for (const name of spacers) {
+    const file = path.join(dir, `${name}.xml`)
+    const xml = fs.existsSync(file)
+      ? fs.readFileSync(file, 'utf8')
+      : `<Glyph name="${name}" lsb="0" width="${width}">
 <CharString>
     endchar
 </CharString>
 <Subrs/>
 <GlobalSubrs/>
-</Glyph>`;
-
-fs.readdirSync('./ligature')
-  .filter((f) => !!f.match(/^OperatorMono/))
-  .forEach((f) => {
-    console.log(f);
-    fs.readdirSync(`./ligature/${f}/glyphs`)
-      .filter((g) => !!g.match(/\.liga\.xml$/))
-      .forEach((g) => {
-        console.log(g);
-        g.split('.')
-          .slice(0, 1)
-          .forEach((l) => {
-            l.split('_').forEach((c) => {
-              const path = `./ligature/${f}/glyphs/${c}.spacer.xml`;
-              const exists = fs.existsSync(path);
-              console.log(path, exists);
-              if (exists) return;
-
-              const width = !!f.match(/SSm/) ? 625 : 600;
-              const spacer = lig
-                .replace('LIG', `${c}.spacer`)
-                .replace('625', width);
-              console.log(f, c, width);
-              fs.writeFileSync(path, spacer);
-            });
-          });
-      });
-  });
+</Glyph>`
+    const updated = xml.replace(/width="\d+"/, `width="${width}"`)
+    if (updated !== xml || !fs.existsSync(file)) fs.writeFileSync(file, updated)
+  }
+}

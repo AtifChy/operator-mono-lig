@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -11,18 +12,29 @@ from scripts.shaping import check_font, sequences
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def build_font(path, cases, omit_target=None):
+def build_font(path, cases, omit_target=None, glyphs=None):
     components = {name for target, _ in cases for name in target.removesuffix(".liga").split("_")}
     targets = {name for name, _ in cases if name != omit_target}
     names = [".notdef", *sorted(components)]
-    names += [f"{name}.spacer" for name in sorted(components)]
+    names += sorted({p + ".spacer" for target in targets
+                     for p in target.removesuffix(".liga").split("_")[:-1]})
     names += sorted(targets)
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(names)
     pen = TTGlyphPen(None)
     glyph = pen.glyph()
     fb.setupGlyf({name: glyph for name in names})
-    fb.setupHorizontalMetrics({name: (600, 0) for name in names})
+    metrics = {name: (600, 0) for name in names}
+    if glyphs:
+        cell = int(ET.parse(glyphs / "equal_equal.liga.xml").getroot().attrib["width"])
+        for name in names:
+            if name.endswith((".spacer", ".liga")):
+                attrs = ET.parse(glyphs / (name + ".xml")).getroot().attrib
+                assert attrs["name"] == name
+                metrics[name] = (int(attrs["width"]), int(attrs["lsb"]))
+            else:
+                metrics[name] = (cell, 0)
+    fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=800, descent=-200)
     fb.setupCharacterMap({
         ord(char): component
@@ -58,7 +70,7 @@ def test_real_calt_generator_shapes_all_face_default_sequences(tmp_path):
     for face in faces:
         cases = sequences(xml_root, face)
         font_path = tmp_path / f"{face}.ttf"
-        build_font(font_path, cases)
+        build_font(font_path, cases, glyphs=xml_root / face / "glyphs")
         passed, failed = check_font(font_path, xml_root)
         assert passed == len(cases)
         assert failed == 0
