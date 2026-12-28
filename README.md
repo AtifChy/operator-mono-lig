@@ -22,6 +22,13 @@ from each face's three-cell arrows, run `python scripts/arrows.py` with
 FontTools installed. Use `--check` to verify them without writing files.
 See the [coverage audit](definitions/README.md) for the Fira Code sample.
 
+Book, Light and their italics also include `::`, `!!`, `;;`, `<<`, `>>`,
+`<<=`, `</>`, `+=`, `-=`, `*=`, `/=`, `www` and triple single and double
+quotes. These outlines scale the corresponding SSm designs to the standard
+cell width without carrying over size-specific hints. Regenerate with
+`python scripts/parity.py` followed by `node genspacers.js`, or verify the
+outlines with `python scripts/parity.py --check`.
+
 ## 🎉 What's New in Version 2.5
 
 <img src="./images/new-ligatures-2.5.png"/>

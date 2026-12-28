@@ -1,0 +1,22 @@
+<Glyph name="quotesingle_quotesingle_quotesingle.liga" lsb="-756" width="550">
+    <CharString>
+        246 377 rmoveto
+        82 242 rlineto
+        4 32 rlineto
+        -81 0 rlineto
+        -48 -274 rlineto
+        -436 0 rmoveto
+        82 242 rlineto
+        3 32 rlineto
+        -81 0 rlineto
+        -47 -274 rlineto
+        -437 0 rmoveto
+        82 242 rlineto
+        4 32 rlineto
+        -81 0 rlineto
+        -48 -274 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

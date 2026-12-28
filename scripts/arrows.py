@@ -2,12 +2,9 @@
 
 import argparse
 from pathlib import Path
-from types import SimpleNamespace
-from xml.etree import ElementTree as ET
-
-from fontTools.misc.psCharStrings import T2CharString
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
+from outlines import glyph_xml, read_outline
 
 ROOT = Path(__file__).resolve().parents[1] / "ligature"
 
@@ -24,11 +21,7 @@ def recipes():
 
 
 def extend(source, target, cells, expected_edges):
-    root = ET.parse(source).getroot()
-    width = int(root.attrib["width"])
-    private = SimpleNamespace(nominalWidthX=0, defaultWidthX=width, Subrs=[])
-    original = T2CharString(private=private)
-    original.fromXML("CharString", {}, [root.findtext("CharString")])
+    width, original = read_outline(source)
     outline = RecordingPen()
     original.draw(outline)
     pen = T2CharStringPen(None, None)
@@ -36,7 +29,6 @@ def extend(source, target, cells, expected_edges):
     # the drawing, preserving both heads, stroke thickness and italic slant.
     split = -width / 2
     crossings = 0
-    xs = []
     for op, points in outline.value:
         if op == "closePath":
             x, y = first
@@ -55,24 +47,10 @@ def extend(source, target, cells, expected_edges):
             pen.closePath()
         else:
             shifted = x - cells * width if x < split else x
-            xs.append(shifted)
             getattr(pen, op)((shifted, y))
     if crossings != expected_edges:
         raise ValueError(f"{source}: expected {expected_edges} shaft edges, got {crossings}")
-    result = pen.getCharString(optimize=False)
-    lines = []
-    operands = []
-    for token in result.program:
-        operands.append(str(token))
-        if isinstance(token, str):
-            lines.append("        " + " ".join(operands))
-            operands = []
-    result.compile()
-    return "\n".join([
-        f'<Glyph name="{target}" lsb="{min(xs)}" width="{width}">',
-        "    <CharString>", *lines, "    </CharString>",
-        "    <Subrs/>", "    <GlobalSubrs/>", "</Glyph>", "",
-    ])
+    return glyph_xml(target, width, pen)
 
 
 def main():

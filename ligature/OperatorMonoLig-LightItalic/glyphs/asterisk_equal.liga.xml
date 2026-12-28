@@ -1,0 +1,30 @@
+<Glyph name="asterisk_equal.liga" lsb="-373" width="550">
+    <CharString>
+        433 422 rmoveto
+        -385 0 rlineto
+        -9 -52 rlineto
+        383 0 rlineto
+        -31 -166 rmoveto
+        -384 0 rlineto
+        -11 -53 rlineto
+        384 0 rlineto
+        -519 -73 rmoveto
+        36 14 rlineto
+        -36 150 rlineto
+        153 23 rlineto
+        -1 37 rlineto
+        -154 14 rlineto
+        25 152 rlineto
+        -38 11 rlineto
+        -62 -144 rlineto
+        -135 72 rlineto
+        -22 -31 rlineto
+        119 -102 rlineto
+        -109 -108 rlineto
+        23 -30 rlineto
+        131 80 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

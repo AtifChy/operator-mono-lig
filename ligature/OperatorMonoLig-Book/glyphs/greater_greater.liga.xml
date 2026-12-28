@@ -1,0 +1,23 @@
+<Glyph name="greater_greater.liga" lsb="-367" width="550">
+    <CharString>
+        43 -22 rmoveto
+        326 274 rlineto
+        0 67 rlineto
+        -321 270 rlineto
+        -45 -57 rlineto
+        292 -242 rlineto
+        0 -9 rlineto
+        -297 -247 rlineto
+        -320 -56 rmoveto
+        326 274 rlineto
+        0 67 rlineto
+        -321 270 rlineto
+        -46 -57 rlineto
+        293 -242 rlineto
+        0 -9 rlineto
+        -297 -247 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

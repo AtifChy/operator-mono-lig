@@ -1,0 +1,50 @@
+<Glyph name="w_w_w.liga" lsb="-824" width="550">
+    <CharString>
+        -759 0 rmoveto
+        28 55 103 198 16 33 rrcurveto
+        11 -71 20 -144 11 -71 rrcurveto
+        39 0 rlineto
+        145 282 rlineto
+        38 -282 rlineto
+        41 0 rlineto
+        150 275 rlineto
+        14 -120 11 -81 10 -74 rrcurveto
+        40 0 rlineto
+        40 77 107 205 0 0 rrcurveto
+        0 0 34 -261 2 -21 rrcurveto
+        41 0 rlineto
+        47 97 49 95 50 96 rrcurveto
+        0 0 34 -230 9 -58 rrcurveto
+        57 0 rlineto
+        63 165 49 158 38 151 rrcurveto
+        -65 0 rlineto
+        -29 -118 -37 -145 -38 -129 rrcurveto
+        -6 0 rlineto
+        -14 99 -9 100 -13 99 rrcurveto
+        -40 0 rlineto
+        -50 -98 -48 -100 -48 -99 rrcurveto
+        -3 0 rlineto
+        -10 97 -13 97 -9 98 rrcurveto
+        -41 0 rlineto
+        -39 -77 -110 -215 0 0 rrcurveto
+        -2 0 rlineto
+        -12 95 -9 96 -10 95 rrcurveto
+        -41 0 rlineto
+        0 0 -130 -249 -19 -37 rrcurveto
+        -3 0 rlineto
+        -4 32 -27 219 -5 41 rrcurveto
+        -40 0 rlineto
+        -25 -49 -84 -168 -37 -75 rrcurveto
+        -1 0 rlineto
+        0 0 -28 217 -9 80 rrcurveto
+        -42 0 rlineto
+        -30 -63 -73 -149 -42 -85 rrcurveto
+        -3 0 rlineto
+        13 131 17 130 17 130 rrcurveto
+        -61 0 rlineto
+        -21 -132 -15 -148 -14 -194 rrcurveto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

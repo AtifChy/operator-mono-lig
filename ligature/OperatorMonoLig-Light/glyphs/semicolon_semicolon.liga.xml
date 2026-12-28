@@ -1,0 +1,25 @@
+<Glyph name="semicolon_semicolon.liga" lsb="-276" width="550">
+    <CharString>
+        259 326 rmoveto
+        1 101 rlineto
+        -98 0 rlineto
+        -2 -101 rlineto
+        -27 -503 rmoveto
+        32 -11 rlineto
+        85 81 32 99 -32 113 rrcurveto
+        -93 -6 rlineto
+        50 -110 -5 -88 -69 -78 rrcurveto
+        -283 503 rmoveto
+        0 101 rlineto
+        -97 0 rlineto
+        -2 -101 rlineto
+        -27 -503 rmoveto
+        32 -11 rlineto
+        85 81 32 99 -32 113 rrcurveto
+        -94 -6 rlineto
+        51 -110 -6 -88 -68 -78 rrcurveto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>
