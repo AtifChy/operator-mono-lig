@@ -1,0 +1,81 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+from scripts.shaping import check_font, sequences
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def build_font(path, cases, omit_target=None):
+    components = {name for target, _ in cases for name in target.removesuffix(".liga").split("_")}
+    targets = {name for name, _ in cases if name != omit_target}
+    names = [".notdef", *sorted(components)]
+    names += [f"{name}.spacer" for name in sorted(components)]
+    names += sorted(targets)
+    fb = FontBuilder(1000, isTTF=True)
+    fb.setupGlyphOrder(names)
+    pen = TTGlyphPen(None)
+    glyph = pen.glyph()
+    fb.setupGlyf({name: glyph for name in names})
+    fb.setupHorizontalMetrics({name: (600, 0) for name in names})
+    fb.setupHorizontalHeader(ascent=800, descent=-200)
+    fb.setupCharacterMap({
+        ord(char): component
+        for target, text in cases
+        for component, char in zip(target.removesuffix(".liga").split("_"), text)
+    })
+    fb.setupNameTable({"familyName": "Shaping Test", "styleName": "Regular"})
+    fb.setupOS2()
+    fb.setupPost()
+    fb.setupMaxp()
+
+    feature_input = [
+        {"name": name, "glyph": name} for name, _ in cases if name != omit_target
+    ]
+    js = "const fs=require('fs'); const {gencalt}=require('./calt.js'); process.stdout.write(gencalt(JSON.parse(fs.readFileSync(0,'utf8'))));"
+    result = subprocess.run(
+        ["node", "-e", js], cwd=ROOT, input=json.dumps(feature_input),
+        text=True, capture_output=True, check=True,
+    )
+    from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+
+    addOpenTypeFeaturesFromString(fb.font, result.stdout)
+    fb.save(path)
+
+
+def test_real_calt_generator_shapes_all_face_default_sequences(tmp_path):
+    xml_root = ROOT / "ligature"
+    faces = sorted(
+        path.name for path in xml_root.iterdir()
+        if path.is_dir() and sequences(xml_root, path.name)
+    )
+    assert faces
+    for face in faces:
+        cases = sequences(xml_root, face)
+        font_path = tmp_path / f"{face}.ttf"
+        build_font(font_path, cases)
+        passed, failed = check_font(font_path, xml_root)
+        assert passed == len(cases)
+        assert failed == 0
+
+
+def test_missing_expected_glyph_fails(tmp_path):
+    xml_root = tmp_path / "xml"
+    glyphs = xml_root / "TestFace" / "glyphs"
+    glyphs.mkdir(parents=True)
+    (glyphs / "less_equal.liga.xml").touch()
+    font_path = tmp_path / "TestFace.ttf"
+    build_font(font_path, [("less_equal.liga", "<=")], omit_target="less_equal.liga")
+
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "shaping.py"),
+         "--xml-root", str(xml_root), str(font_path)],
+        cwd=ROOT, text=True, capture_output=True,
+    )
+    assert result.returncode == 1
+    assert "missing expected glyph less_equal.liga" in result.stdout
