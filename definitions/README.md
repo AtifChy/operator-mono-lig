@@ -17,3 +17,7 @@ synthetic fonts and exercise the defaults for all faces. To check real
 builds, run `python scripts/shaping.py build/OperatorMonoLig-Book.otf`
 and append any other default face paths. The checker verifies spacer IDs,
 the final glyph, cell count and uniform advances with `calt` on and off.
+
+With `freetype-py` and `Pillow` installed alongside FontTools and uharfbuzz,
+run `python scripts/specimen.py --size 14` to render the default builds
+into `build/specimen-14.png`. Omit `--size` for a 24 px proof.
