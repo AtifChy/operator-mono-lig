@@ -1,0 +1,15 @@
+<Glyph name="equal.run.middle" lsb="-40" width="550">
+    <CharString>
+        -40 151 rmoveto
+        630 0 rlineto
+        0 69 rlineto
+        -630 0 rlineto
+        0 153 rmoveto
+        630 0 rlineto
+        0 69 rlineto
+        -630 0 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

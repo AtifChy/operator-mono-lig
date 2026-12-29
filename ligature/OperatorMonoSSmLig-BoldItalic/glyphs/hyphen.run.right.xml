@@ -1,0 +1,17 @@
+<Glyph name="hyphen.run.right" lsb="0" width="625">
+    <CharString>
+        126 -28 rmoveto
+        409 264 rlineto
+        24 130 rlineto
+        -313 327 rlineto
+        -107 -104 rlineto
+        188 -186 rlineto
+        -327 0 rlineto
+        0 -134 rlineto
+        343 0 rlineto
+        -280 -175 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

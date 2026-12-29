@@ -57,6 +57,8 @@ def files(weight, italic):
 </ttFont>
 """
     for template in sorted(light.glob("*.xml")):
+        if ".run." in template.name:
+            continue  # runs.py derives each face's segments from its own arrows.
         target = "glyphs/" + template.name
         if not template.name.endswith(".liga.xml"):
             # Blank cells and Powerline symbols already have standard metrics.

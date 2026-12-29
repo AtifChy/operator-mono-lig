@@ -1,0 +1,23 @@
+<Glyph name="equal.run.left" lsb="77" width="550">
+    <CharString>
+        550 463 rmoveto
+        -137 0 rlineto
+        63 49 rlineto
+        -73 99 rlineto
+        -326 -263 rlineto
+        0 -114 rlineto
+        321 -260 rlineto
+        77 100 rlineto
+        -77 60 rlineto
+        152 0 rlineto
+        0 116 rlineto
+        -302 0 rlineto
+        -46 36 rlineto
+        0 12 rlineto
+        62 49 rlineto
+        286 0 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>
