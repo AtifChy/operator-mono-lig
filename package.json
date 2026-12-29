@@ -5,6 +5,7 @@
   "repository": "github:kiliman/operator-mono-lig",
   "main": "index.js",
   "scripts": {
+    "playground": "node playground/server.js",
     "contributors:add": "all-contributors add",
     "contributors:generate": "all-contributors generate",
     "test": "node --test test/*.test.js"
@@ -19,6 +20,8 @@
   },
   "devDependencies": {
     "all-contributors-cli": "^6.26.1",
+    "firacode": "6.2.0",
+    "monaco-editor": "^0.52.2",
     "prettier": "^2.8.8"
   }
 }

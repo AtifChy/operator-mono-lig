@@ -126,6 +126,19 @@ Which font weight of Operator Mono do you use? Also note difference between Scre
     - **NOTE**: For Linux in WSL/WSL2, ensure that _fonttools_ is added to PATH after install. Alternatively, consider installing via `sudo apt install fonttools`.
   - Mac: `pip3 install fonttools` (from Python 3)
 
+## Live playground
+
+After building, run `npm install` (including dev dependencies) and
+`npm run playground`. Open [Ligature Lab](http://127.0.0.1:4173/).
+The server listens on loopback. It serves the matching local originals
+and patched fonts, Monaco and Fira Code Regular 6.2. Set `PORT` to change ports.
+
+Edit any pane to compare identical text. Select an operator to magnify it,
+or type it into Inspect. The ligatures switch affects the patched pane;
+the other two remain references. Reviews are stored locally in this browser
+per face and sequence. The page reloads font data after a rebuild without
+resetting the editor. Use `Ctrl+C` in the server terminal to stop it.
+
 ## Installation
 
 Once all the prerequisites have been installed, clone this repo or download latest release from [Releases](https://github.com/kiliman/operator-mono-lig/releases) and unzip.

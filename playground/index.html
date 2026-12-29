@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ligature Lab · Operator Mono</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+<header>
+  <svg width="34" height="32" viewBox="0 0 34 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M11 7 2 16l9 9M23 7l9 9-9 9M20 3l-6 26"/></svg>
+  <h1>Ligature Lab</h1><span class="project">Operator Mono</span>
+  <span id="live" role="status">Loading fonts…</span>
+  <button id="theme" aria-label="Switch theme" title="Switch theme">☼</button>
+</header>
+<main>
+  <section class="toolbar" aria-label="Font settings">
+    <label>Face <select id="face"></select></label>
+    <label>Size <input type="range" min="10" max="48" value="16" id="size"><output id="px"></output></label>
+    <label>Line height <select id="leading"><option>1.3</option><option selected>1.6</option><option>1.9</option><option>2.2</option></select></label>
+    <label class="push"><input type="checkbox" id="grid" checked> Cell grid</label>
+    <label><input type="checkbox" id="calt" checked> Ligatures</label>
+  </section>
+  <section class="proof">
+    <div class="inspect">
+      <label for="token">Inspect</label>
+      <button id="prev" aria-label="Previous operator">‹</button>
+      <input id="token" value="&lt;~&gt;" spellcheck="false" aria-label="Operator">
+      <button id="next" aria-label="Next operator">›</button>
+      <span id="cells"></span>
+    <label class="push">Review <select id="review"><option>Unreviewed</option><option>Needs work</option><option>Approved</option></select></label>
+    <button id="fold" aria-expanded="true">Hide zoom</button>
+    </div>
+    <div class="columns">
+      <article><h2>Original <small>Off</small></h2><div class="zoom"><span></span></div></article>
+      <article class="patched"><h2>Patched <small id="state">On</small></h2><div class="zoom"><span></span></div></article>
+      <article><h2>Fira Code <small>6.2 · Regular</small></h2><div class="zoom"><span></span></div></article>
+    </div>
+  </section>
+  <section class="workspace">
+    <div class="samples">
+      <select id="category" aria-label="Sample category"></select>
+      <span id="help">Edit any pane or select text to inspect it.</span>
+      <button id="reset" class="push">Reset sample</button>
+    </div>
+    <div class="columns editors"><div></div><div></div><div></div></div>
+  </section>
+</main>
+<script src="/vs/loader.js"></script>
+<script src="/app.js"></script>
+</html>
