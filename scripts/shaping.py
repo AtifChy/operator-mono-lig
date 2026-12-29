@@ -31,6 +31,18 @@ def shape(font, text: str, enabled: bool):
     return [(info.codepoint, pos.x_advance) for info, pos in zip(buffer.glyph_infos, buffer.glyph_positions)]
 
 
+def run_cases():
+    for char, stem, minimum in (("-", "hyphen", 3), ("=", "equal", 4)):
+        for left, right in (("", ""), ("<", ""), ("", ">"), ("<", ">")):
+            # Existing arrow drawings cover shafts through four characters.
+            for length in (5 if left or right else minimum, 6, 21, 22, 24, 128):
+                text = left + char * length + right
+                parts = ["left" if left else "start"]
+                parts += ["middle"] * (len(text) - 2)
+                parts += ["right" if right else "end"]
+                yield text, [f"{stem}.run.{part}" for part in parts]
+
+
 def check_font(font_path: Path, xml_root: Path) -> tuple[int, int]:
     cases = sequences(xml_root, font_path.stem)
     if not cases:
@@ -65,6 +77,18 @@ def check_font(font_path: Path, xml_root: Path) -> tuple[int, int]:
         else:
             print(f"PASS {font_path.name}: {text!r} -> {target} ({expected})")
             passed += 1
+    if (xml_root / font_path.stem / "glyphs" / "equal.run.start.xml").exists():
+        for text, names in run_cases():
+            plain = shape(hb_font, text, False)
+            enabled = shape(hb_font, text, True)
+            expected = [(glyph_ids.get(name), advance)
+                        for name, (_, advance) in zip(names, plain)]
+            if len(plain) != len(text) or enabled != expected:
+                print(f"FAIL {font_path.name}: {text!r} incorrect run or advances")
+                failed += 1
+            else:
+                print(f"PASS {font_path.name}: {text!r}")
+                passed += 1
     return passed, failed
 
 

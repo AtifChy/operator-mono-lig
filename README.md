@@ -10,7 +10,23 @@ those found in the popular [Fira Code](https://github.com/tonsky/FiraCode) font.
 These ligatures were custom created using [Glyphs](https://glyphsapp.com/).
 There are even italic versions of the ligatures.
 
-All 18 faces also include these fixed-length arrows:
+All 18 faces support continuous dividers and arrows with either or both
+heads. Type three or more hyphens or four or more equals signs for a plain
+divider. Short operators such as `--`, `==` and `===` keep their own designs.
+
+```text
+------------------------   =====================
+<----------------------    <======================
+---------------------->    ======================>
+<--------------------->    <=====================>
+```
+
+Enable `calt` in your editor. Long lines use repeated one-cell segments
+with no fixed length limit within a shaping run. Some editors split text
+at syntax highlighting boundaries. Regenerate segments after the other
+outlines with `python scripts/runs.py`; use `--check` for verification.
+
+Short arrows use fixed-length drawings, including:
 
 ```text
 --->  ---->  <---  <----  <-->  <--->  <---->

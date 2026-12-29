@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from scripts.shaping import check_font, sequences
+from scripts.shaping import check_font, run_cases, sequences
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +29,8 @@ def build_font(path, cases, omit_target=None, glyphs=None):
     names += sorted({p + ".spacer" for target in targets
                      for p in target.removesuffix(".liga").split("_")[:-1]})
     names += sorted(targets)
+    segments = sorted(p.stem for p in glyphs.glob("*.run.*.xml")) if glyphs else []
+    names += segments
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(names)
     pen = TTGlyphPen(None)
@@ -38,7 +40,7 @@ def build_font(path, cases, omit_target=None, glyphs=None):
     if glyphs:
         cell = int(ET.parse(glyphs / "equal_equal.liga.xml").getroot().attrib["width"])
         for name in names:
-            if name.endswith((".spacer", ".liga")):
+            if name.endswith((".spacer", ".liga")) or name in segments:
                 attrs = ET.parse(glyphs / (name + ".xml")).getroot().attrib
                 assert attrs["name"] == name
                 metrics[name] = (int(attrs["width"]), int(attrs["lsb"]))
@@ -59,6 +61,7 @@ def build_font(path, cases, omit_target=None, glyphs=None):
     feature_input = [
         {"name": name, "glyph": name} for name, _ in cases if name != omit_target
     ]
+    feature_input.extend({"name": name, "glyph": name} for name in segments)
     js = "const fs=require('fs'); const {gencalt}=require('./calt.js'); process.stdout.write(gencalt(JSON.parse(fs.readFileSync(0,'utf8'))));"
     result = subprocess.run(
         ["node", "-e", js], cwd=ROOT, input=json.dumps(feature_input),
@@ -82,7 +85,7 @@ def test_real_calt_generator_shapes_all_face_default_sequences(tmp_path):
         font_path = tmp_path / f"{face}.ttf"
         build_font(font_path, cases, glyphs=xml_root / face / "glyphs")
         passed, failed = check_font(font_path, xml_root)
-        assert passed == len(cases)
+        assert passed == len(cases) + len(list(run_cases()))
         assert failed == 0
 
 

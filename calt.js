@@ -26,6 +26,21 @@ const makeRule = (label, glyph) => {
   return lines.join('\n')
 }
 
+// Fixed operators have first refusal. A single forward pass then carries
+// the shaft through any remaining run, one monospaced cell at a time.
+const runRule = stem => {
+  const run = `${stem}.run`
+  const prev = `[${run}.left ${run}.start ${run}.middle]`
+  const tail = stem === 'equal' ? 'equal equal equal' : 'hyphen hyphen'
+  return `lookup ${stem}_run {
+  sub ${run}.middle greater' by ${run}.right;
+  sub ${prev} ${stem}' [${stem} greater] by ${run}.middle;
+  sub ${prev} ${stem}' by ${run}.end;
+  sub less' ${stem} ${tail} by ${run}.left;
+  sub ${stem}' ${tail} by ${run}.start;
+} ${stem}_run;`
+}
+
 const gencalt = ligatures => {
   const rules = new Map()
   ligatures
@@ -36,6 +51,12 @@ const gencalt = ligatures => {
       const [label] = glyph.split('.')
       if (!rules.has(label)) rules.set(label, makeRule(label, glyph))
     })
+  const available = new Set(ligatures.map(l => l.glyph))
+  for (const stem of ['hyphen', 'equal']) {
+    if (['start', 'middle', 'end', 'left', 'right'].every(part => available.has(`${stem}.run.${part}`))) {
+      rules.set(`${stem}_run`, runRule(stem))
+    }
+  }
   return `feature calt {\n\n${[...rules.values()].join('\n\n')}\n\n} calt;\n`
 }
 
