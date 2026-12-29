@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 mkdir -p build
 
@@ -7,18 +8,14 @@ build_font() {
     flags="$2"
     otf=${lig/Lig-/-}
 
-    if [ ! -e "./original/$otf.otf" ]
-    then
-        return
-    fi
-    if [ ! -e "./ligature/$lig/glyphs" ]
-    then
-        return
-    fi
+    source="./fonts/$otf.otf"
+    if [ ! -f "$source" ]; then source="./original/$otf.otf"; fi
+    if [ ! -f "$source" ] || [ ! -d "./ligature/$lig/glyphs" ]; then return 0; fi
 
     echo Building "$1"
-    ttx -f "./original/$otf.otf"
-    node index.js "$otf" "$flags"
+    source_ttx="./build/source-$otf.ttx"
+    ttx -f -o "$source_ttx" "$source"
+    FONT_TTX_PATH="$source_ttx" node index.js "$otf" "$flags"
 
     ttx -f "./build/$1.ttx"
     if [[ $lig == *"SSm"* ]]; then
@@ -26,7 +23,7 @@ build_font() {
     else
         fea="./features/default.fea"
     fi
-    fonttools feaLib -v -o "./build/$1.otf" $fea "./build/$1.otf"
+    fonttools feaLib -v -o "./build/$1.otf" "$fea" "./build/$1.otf"
 }
 
 flags=

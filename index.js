@@ -26,7 +26,8 @@ function main() {
 
   ligFontName = fontName.split('-').join('Lig-');
 
-  const srcFileName = `./original/${fontName}.ttx`;
+  const srcFileName =
+    process.env.FONT_TTX_PATH || `./original/${fontName}.ttx`;
   console.log(`Reading original font file ${srcFileName}`);
   const xml = fs.readFileSync(srcFileName, 'utf-8');
   dom = new DOMParser().parseFromString(xml);

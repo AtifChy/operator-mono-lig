@@ -91,7 +91,9 @@ Which font weight of Operator Mono do you use? Also note difference between Scre
 
 Once all the prerequisites have been installed, clone this repo or download latest release from [Releases](https://github.com/kiliman/operator-mono-lig/releases) and unzip.
 
-Next, copy your _Operator Mono_ OpenType files into the `original` folder. **NOTE**: Filenames must not include spaces. It should look like:
+Place your licensed OpenType files in `fonts/`. For each missing file the
+build also checks `original/`. Intermediate TTX files go in `build/` and
+source files are left untouched. Use filenames without spaces, for example:
 
 - OperatorMonoSSm-Book.otf
 - OperatorMonoSSm-BookItalic.otf
@@ -104,8 +106,8 @@ Finally, run the following commands to install npm dependencies and build the fo
 ```sh
 npm install
 
-# Windows
-build
+# Windows PowerShell
+.\build.bat
 
 # Linux/Mac
 ./build.sh
