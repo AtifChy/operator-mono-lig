@@ -13,6 +13,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 from outlines import glyph_xml
+import operator_arrows
+import operator_brackets
 
 REGISTRY = Path(__file__).resolve().parents[1] / "definitions" / "operators.txt"
 
@@ -35,7 +37,7 @@ def draw_group(pen, text, width, axis, stroke, place):
         place("/", width * .58, axis, width * .84, width * 1.45)
         place("=", width * 1.94, axis, width * 1.82, width, stretch=True)
         return
-    if text in ("=!=","=/=", "=:="):
+    if text in ("=!=", "=/=", "=:="):
         # Keep the central symbol clear between the two equality arms.
         gap = width * (.32 if text != "=/=" else .52)
         for side in (-1, 1):
@@ -126,7 +128,12 @@ class Face:
             y = 0 if center_y is None else center_y - sy * (y0 + y1) / 2
             outline.replay(TransformPen(pen, (sx, 0, 0, sy, x, y)))
 
-        draw_group(pen, text, self.width, self.axis, self.stroke, place)
+        if text in operator_arrows.SEQUENCES:
+            operator_arrows.draw(pen, text, self.width, self.axis, self.stroke)
+        elif text in operator_brackets.SEQUENCES:
+            operator_brackets.draw(text, self.width, self.axis, place)
+        else:
+            draw_group(pen, text, self.width, self.axis, self.stroke, place)
         return glyph_xml(name, self.width, result)
 
 
