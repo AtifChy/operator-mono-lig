@@ -70,6 +70,40 @@ def hash_pair(pen, text, w, y, stroke, place):
         place(char, pos*w, y, .69*w, 1.44*w)
 
 
+def brace_pipe(pen, text, width, axis, stroke):
+    """Mirror one brace in two-cell space before applying the face's slant."""
+    direction = 1 if text == "{|" else -1
+    t = stroke / width
+    # Keep enough daylight between the flat terminals and the upright at 14px.
+    pipe = 1.63
+    end = pipe - t / 2 - .14
+    def point(x, y):
+        return (width * (1 + direction * (x - 1)), axis + width * y)
+
+    polygon(pen, point(pipe-t/2, -.75), point(pipe-t/2, .75),
+            point(pipe+t/2, .75), point(pipe+t/2, -.75))
+    pen.moveTo(point(end, .75))
+    pen.lineTo(point(.88, .75))
+    pen.curveTo(point(.58, .75), point(.49, .66), point(.49, .42))
+    pen.lineTo(point(.49, .26))
+    pen.curveTo(point(.49, .11), point(.42, t/2), point(.19, t/2))
+    pen.lineTo(point(.19, -t/2))
+    pen.curveTo(point(.42, -t/2), point(.49, -.11), point(.49, -.26))
+    pen.lineTo(point(.49, -.42))
+    pen.curveTo(point(.49, -.66), point(.58, -.75), point(.88, -.75))
+    pen.lineTo(point(end, -.75))
+    pen.lineTo(point(end, -.75+t))
+    pen.lineTo(point(.88, -.75+t))
+    pen.curveTo(point(.58+t, -.75+t), point(.49+t, -.66+t), point(.49+t, -.42))
+    pen.lineTo(point(.49+t, -.26))
+    pen.curveTo(point(.49+t, -.1), point(.49+t*.6, -.04), point(.42+t*.4, 0))
+    pen.curveTo(point(.49+t*.6, .04), point(.49+t, .1), point(.49+t, .26))
+    pen.lineTo(point(.49+t, .42))
+    pen.curveTo(point(.49+t, .66-t), point(.58+t, .75-t), point(.88, .75-t))
+    pen.lineTo(point(end, .75-t))
+    pen.closePath()
+
+
 def draw_group(pen, text, width, axis, stroke, place):
     """Optically group punctuation, centering operators on the math axis."""
     length = len(text) * width
@@ -80,18 +114,17 @@ def draw_group(pen, text, width, axis, stroke, place):
     if "#" in text:
         hash_pair(pen, text, width, axis, stroke, place)
         return
-    if text in ("[|", "|]", "{|", "|}"):
+    if text in ("{|", "|}"):
+        brace_pipe(pen, text, width, axis, stroke)
+        return
+    if text in ("[|", "|]"):
         side = 1 if text[0] == "|" else -1
-        if "[" in text or "]" in text:
-            outer = center + side * width * .63
-            inner = center - side * width * .26
-            rail(pen, outer - stroke/2, outer + stroke/2, axis, width * 1.5)
-            for sign in (-1, 1):
-                rail(pen, min(outer, inner), max(outer, inner),
-                     axis + sign * (width*.75 - stroke/2), stroke)
-        else:
-            place(text[-1] if side == 1 else text[0], center + side * width * .22,
-                  axis, width * .86, width * 1.5)
+        outer = center + side * width * .63
+        inner = center - side * width * .26
+        rail(pen, outer - stroke/2, outer + stroke/2, axis, width * 1.5)
+        for sign in (-1, 1):
+            rail(pen, min(outer, inner), max(outer, inner),
+                 axis + sign * (width*.75 - stroke/2), stroke)
         x = center - side * width * .49
         polygon(pen, (x - stroke/2, axis - width*.75), (x - stroke/2, axis + width*.75),
                 (x + stroke/2, axis + width*.75), (x + stroke/2, axis - width*.75))
