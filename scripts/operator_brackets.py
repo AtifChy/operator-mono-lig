@@ -43,13 +43,28 @@ def dollar(text, width, axis, component, pen):
         dy = cy - (b + t) / 2
         # Native order: free cap, outer tip, joined cap, inner tip.
         v = [(x + dx, y + dy) for _, points in shape.value for x, y in points]
-        start, _ = splitCubicAtT(ops[i-1][1][-1], *args, .66)
-        _, end = splitCubicAtT(ops[i+1][1][-1], *ops[i+2][1], .34)
+        start, _ = splitCubicAtT(ops[i-1][1][-1], *args, .18)
+        _, end = splitCubicAtT(ops[i+1][1][-1], *ops[i+2][1], .82)
+        # Parallel straight edges from the tip, with a short tangent blend
+        # into the dollar. Derive the slope from the actual stem and tip.
+        inner, outer = start[-1], end[0]
+        slope = 1.22 * (inner[1] + outer[1] - v[6][1] - v[2][1]) / (
+            v[6][0] + v[2][0] - inner[0] - outer[0])
+
+        def blend(tip, base, handle):
+            dx = tip[0] - base[0]
+            join = (tip[0] - .54 * dx, tip[1] + .54 * dx * slope)
+            tangent = toward(base, handle, .16 * dx / (handle[0] - base[0]))
+            return tangent, toward(join, tip, -.28), join
+
+        a, b, joint = blend(v[6], inner, start[2])
         p.curveTo(*start[1:])
-        p.curveTo(toward(start[3], start[2], -1.2), toward(v[6], v[5], .68), v[6])
-        for j in (7, 0, 1, 2):
+        p.curveTo(a, b, joint)
+        for j in (6, 7, 0, 1, 2):
             p.lineTo(v[j])
-        p.curveTo(toward(v[2], v[3], .68), toward(end[0], end[1], -1.2), end[0])
+        a, b, joint = blend(v[2], outer, end[1])
+        p.lineTo(joint)
+        p.curveTo(b, a, outer)
         p.curveTo(*end[1:])
         i += 3
 

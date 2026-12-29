@@ -38,6 +38,8 @@ def render(image, path, rows, size, top):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=24)
+    parser.add_argument("--angles", action="store_true",
+                        help="Inspect chevron joins and dollar terminals across faces")
     args = parser.parse_args()
     fonts = sorted(Path("build").glob("*.otf"))
     if not fonts:
@@ -45,7 +47,10 @@ def main():
     proofs = []
     for path in fonts:
         cases = sorted(text for _, text in sequences(Path("ligature"), path.stem))
-        if cases:
+        if args.angles:
+            proofs.append((path, ["<>  <$  <$>  $>  <+>  <*>  <|>  <||  ||>",
+                                  "~>  ~~>  <~  <~~  <~>  <<<  >>>  :<:  <:>"]))
+        elif cases:
             rows = ["  ".join(cases[i:i + 12]) for i in range(0, len(cases), 12)]
             rows.append("0xF   0xff   0x1234   0xG")
             rows.append("#  ##  ###  ####  #####  " + "#" * 25)
@@ -61,7 +66,8 @@ def main():
     for path, rows in proofs:
         render(image, path, rows, args.size, top)
         top += 36 + len(rows) * (args.size + 10)
-    image.save(f"build/specimen-{args.size}.png")
+    label = "angles" if args.angles else "specimen"
+    image.save(f"build/{label}-{args.size}.png")
 
 
 if __name__ == "__main__":

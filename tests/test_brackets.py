@@ -32,11 +32,19 @@ def test_native_brackets(path):
             ), text
             # The two new curves per arm must follow the dollar's tangents.
             ops = outline(text)
-            pattern = ["curveTo"] * 2 + ["lineTo"] * 4 + ["curveTo"] * 2
+            pattern = ["curveTo"] * 2 + ["lineTo"] * 6 + ["curveTo"] * 2
             joins = [i for i in range(len(ops)) if
-                     [op for op, _ in ops[i:i+8]] == pattern]
+                     [op for op, _ in ops[i:i+len(pattern)]] == pattern]
             assert len(joins) == len(text) - 1
-            for i in joins + [j + 6 for j in joins]:
+            for j in joins:
+                # Both straight edges of an arm must remain parallel, even
+                # after applying italic shear and rounding to font units.
+                (x0, y0), (x1, y1), (x2, y2), (x3, y3) = (
+                    ops[j+k][1][-1] for k in (1, 2, 7, 6))
+                dx, dy = x1-x0, y1-y0
+                ex, ey = x3-x2, y3-y2
+                assert abs(dx*ey - dy*ex) <= 2 * (hypot(dx, dy) + hypot(ex, ey))
+            for i in joins + [j + 8 for j in joins]:
                 args = ops[i][1]
                 (x0, y0), (x, y) = args[-2:]
                 x1, y1 = ops[i+1][1][0]

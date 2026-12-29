@@ -139,6 +139,10 @@ the other two remain references. Reviews are stored locally in this browser
 per face and sequence. The page reloads font data after a rebuild without
 resetting the editor. Use `Ctrl+C` in the server terminal to stop it.
 
+For a static comparison of chevron and dollar joins across all built faces,
+run `uv run --no-project --with fonttools --with uharfbuzz --with freetype-py --with pillow python scripts/specimen.py --angles --size 14`.
+Open `build/angles-14.png`. Repeat with `--size 48` to inspect the curves.
+
 ## Installation
 
 Once all the prerequisites have been installed, clone this repo or download latest release from [Releases](https://github.com/kiliman/operator-mono-lig/releases) and unzip.
