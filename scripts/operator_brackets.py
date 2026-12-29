@@ -1,5 +1,7 @@
 """Optically group functional operators using each face's own symbols."""
 
+from math import hypot
+
 from fontTools.misc.bezierTools import splitCubicAtT
 from fontTools.pens.transformPen import TransformPen
 
@@ -119,21 +121,65 @@ def draw(text, width, axis, place, pen, stroke, component):
         return
 
     if text in ("<||", "<|||", "||>", "|||>"):
-        # The pipe nearest the chevron closes the head.
+        # Build the closed triangle head at native stroke width instead of
+        # scaling the chevron outline to the bar height.
         sign = 1 if text.startswith("<") else -1
         count = len(text) - 2
         char = "<" if sign == 1 else ">"
-        outline, (l, b, r, t) = component(char)
-        _, low, _, high = component("|")[1]
-        scale = (high-low)/(t-b)
+        outline = component(char)[0]
+        bar_outline, (bl, low, br, high) = component("|")
+        v = [pt for _, args in outline.value for pt in args]
+        bv = [pt for _, args in bar_outline.value for pt in args]
+
+        def arm_width(a, b_, pt):
+            dx, dy = b_[0] - a[0], b_[1] - a[1]
+            return abs((pt[0] - a[0]) * dy - (pt[1] - a[1]) * dx) / hypot(dx, dy)
+
+        arm_t = (arm_width(v[0], v[1], v[6]) + arm_width(v[2], v[3], v[5])) / 2
+        tip_h = abs(v[1][1] - v[2][1])
+        in_h = abs(v[6][1] - v[5][1])
+
+        bar_w = br - bl
+        top_in = bv[0][1] if sign == 1 else bv[3][1]
+        top_out = bv[3][1] if sign == 1 else bv[0][1]
         step = width
-        x = center - sign * (count * step + .18*stroke) / 2
-        outline.replay(TransformPen(pen, (scale, 0, 0, scale,
-                                         x - scale*(l+r)/2, low - scale*b)))
-        base = x + sign * (scale*(r-l)/2 - .32 * stroke)
-        # Follow the source angle's winding at the two intersections.
-        polygon((base-stroke/2, low), (base+stroke/2, low),
-                (base+stroke/2, high), (base-stroke/2, high))
+        head_w = width - bar_w / 2
+        base = center - sign * ((count - 1) * step + bar_w / 2) / 2
+        bar_inner = base - sign * bar_w / 2
+        bar_outer = base + sign * bar_w / 2
+        tip_x = bar_inner - sign * head_w
+        mid_y = (low + top_in) / 2
+        tip_top, tip_bot = mid_y + tip_h / 2, mid_y - tip_h / 2
+
+        def inner_edge(y0, y1, inward):
+            dy = y1 - y0
+            shift = inward * arm_t * hypot(head_w, dy) / head_w
+            return dy / head_w, y0 + shift
+
+        m_top, c_top = inner_edge(tip_top, top_in, -1)
+        m_bot, c_bot = inner_edge(tip_bot, low, 1)
+        u_in = (in_h - (c_top - c_bot)) / (m_top - m_bot)
+        in_x = tip_x + sign * u_in
+
+        outer = [
+            (tip_x, tip_top),
+            (tip_x, tip_bot),
+            (bar_inner, low),
+            (bar_outer, low),
+            (bar_outer, top_out),
+            (bar_inner, top_in),
+        ]
+        inner = [
+            (in_x, m_top * u_in + c_top),
+            (bar_inner, m_top * head_w + c_top),
+            (bar_inner, m_bot * head_w + c_bot),
+            (in_x, m_bot * u_in + c_bot),
+        ]
+        if sign == -1:
+            outer.reverse()
+            inner.reverse()
+        polygon(*outer)
+        polygon(*inner)
         for i in range(1, count + 1):
             bar(base + sign * i * step)
         return

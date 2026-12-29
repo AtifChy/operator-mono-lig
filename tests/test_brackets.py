@@ -104,3 +104,48 @@ def test_native_brackets(path):
             for dx, dy in edges(char):
                 assert any(abs(x-dx) <= 1 and abs(y-dy) <= 1
                            for x, y in edges("<+>")), (char, dx, dy)
+
+        def unsheared_contours(text):
+            groups = []
+            for op, args in outline(text):
+                if op == "moveTo":
+                    groups.append([])
+                if args:
+                    x, y = args[-1]
+                    groups[-1].append((x - slant * y, y))
+            return groups
+
+        def line_dist(a, b, pt):
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            return abs((pt[0] - a[0]) * dy - (pt[1] - a[1]) * dx) / hypot(dx, dy)
+
+        bar_pts = [pt for c in unsheared_contours("|") for pt in c]
+        bar_low = min(y for _, y in bar_pts)
+        bar_high = max(y for _, y in bar_pts)
+        for text in ("<||", "<|||", "||>", "|||>"):
+            char = "<" if text.startswith("<") else ">"
+            nv = unsheared_contours(char)[0]
+            native_arm = (line_dist(nv[0], nv[1], nv[6]) + line_dist(nv[2], nv[3], nv[5])) / 2
+            groups = unsheared_contours(text)
+            assert len(groups) == len(text), text
+            all_y = [y for c in groups for _, y in c]
+            assert abs(min(all_y) - bar_low) <= 2, text
+            assert abs(max(all_y) - bar_high) <= 2, text
+
+            def diag_edges(pts):
+                return [(a, b) for a, b in zip(pts, pts[1:] + pts[:1])
+                        if abs(b[0] - a[0]) > 200 and abs(b[1] - a[1]) > 200]
+
+            outer = next(c for c in groups if len(c) == 6)
+            inner = next(c for c in groups if len(c) == 4 and diag_edges(c))
+            outer_diags = diag_edges(outer)
+            inner_diags = diag_edges(inner)
+            assert len(outer_diags) == 2 and len(inner_diags) == 2, text
+            spans = [abs(b[1] - a[1]) for a, b in outer_diags]
+            assert abs(spans[0] - spans[1]) <= 2, (text, spans)
+            for a, b in outer_diags:
+                slope = (b[1] - a[1]) / (b[0] - a[0])
+                ia, ib = min(inner_diags, key=lambda e: abs((e[1][1] - e[0][1]) / (e[1][0] - e[0][0]) - slope))
+                for pt in (ia, ib):
+                    d = line_dist(a, b, pt)
+                    assert .94 * native_arm <= d <= 1.06 * native_arm, (text, d, native_arm)
