@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pathops
 from fontTools.agl import UV2AGL
-from fontTools.misc.bezierTools import splitCubic
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -151,6 +150,37 @@ def brace_pipe(pen, text, width, axis, stroke):
     pen.closePath()
 
 
+def rise_edge(pen, start, end, side):
+    """Offset one shared S curve so the stroke stays even around the bend."""
+    a, b = (sum(pair) / 2 for pair in (start, end))
+    reach = (b.real - a.real) * .49
+    c, d = a + reach, b - reach
+
+    def point(t):
+        u = 1 - t
+        center = u**3*a + 3*u*u*t*c + 3*u*t*t*d + t**3*b
+        tangent = u*u*(c-a) + 2*u*t*(d-c) + t*t*(b-d)
+        normal = 1j * tangent / abs(tangent)
+        # Blend the native endpoint widths and preserve their small x offsets.
+        mix = t*t*(3-2*t)
+        delta = (1-mix)*(start[0]-start[1]) + mix*(end[0]-end[1])
+        return center + side * (normal*delta.imag + normal.imag**2*delta.real) / 2
+
+    def xy(z):
+        return z.real, z.imag
+
+    # Cubic Hermite segments share positions and tangents at every knot.
+    steps = 6
+    for k in range(steps + 1):
+        t = 1 - k/steps if side > 0 else k/steps
+        z = point(t)
+        h = .0001
+        handle = -side * (point(t+h) - point(t-h)) / (6*h*steps)
+        if k:
+            pen.curveTo(xy(previous), xy(z-handle), xy(z))
+        previous = z + handle
+
+
 def wave_at(pen, face):
     """Continue the tilde into the native @ arch, omitting its lower sweep."""
     wave = face.component("~")[0].value
@@ -165,40 +195,23 @@ def wave_at(pen, face):
     i = next(i for i, (op, args) in enumerate(at) if op == "curveTo"
              and at[i-1][1][-1][1] > face.axis > args[-1][1]
              and args[-1][0] < .25 * w)
-    arc = (at[i-1][1][-1], *at[i][1])
-    upper, _ = splitCubic(*arc, face.axis + .35*w, True)
-    # Skip the tail and enter the ascending inside edge above the waist.
-    _, inside = splitCubic(at[2][1][-1], *at[3][1], face.axis + .24*w, True)
-    right.moveTo(inside[0])
-    right.curveTo(*inside[1:])
+    crown = tuple(complex(*at[j][1][-1]) + advance for j in (i-1, 3))
+    right.moveTo(at[3][1][-1])
     for op, args in at[4:i]:
         getattr(right, op)(*args)
-    right.curveTo(*upper[1:])
-    # Ease both edges toward the middle at the trough, preserving the
-    # horizontal tangents and leaving the native left lobe untouched.
-    x, y = upper[-1]
-    top = wave[3][1][-1]
-    bottom = wave[0][1][-1]
-    trim = (top[1] - bottom[1] - .85 * face.stroke) / 2
-    high = top[0], top[1] - trim
-    low = bottom[0], bottom[1] + trim
-    # Bring the tangents closer together in the lighter weights.
-    correction = max(0, .195*w - face.stroke)
-    handle = .22*w + .52*correction
-    scale = handle / (upper[-2][1] - y)
-    p.curveTo((advance+x+(x-upper[-2][0])*scale, y-handle),
-              (high[0]+.13*w, high[1]), high)
-    a, b, c = wave[4][1]
-    p.curveTo((a[0], a[1]-trim), b, c)
+    # Widen and slightly lift the tilde trough, retaining the left terminal.
+    middle = (complex(*wave[3][1][-1]) + complex(*wave[0][1][-1])) / 2
+    middle += (.048 + .025j)*w
+    half = .44j * face.stroke
+    trough = middle + half, middle - half
+    rise_edge(p, trough, crown, 1)
+    _, b, c = wave[4][1]
+    p.curveTo((middle.real-.15*w, trough[0].imag), b, c)
     for op, args in wave[5:8]:
         getattr(p, op)(*args)
-    a, b, _ = wave[8][1]
-    p.curveTo(a, (b[0], b[1]+trim), low)
-    x, y = inside[0]
-    handle = .18*w - .54*correction
-    scale = handle / (inside[1][1] - y)
-    p.curveTo((low[0]+.19*w-.10*correction, low[1]),
-              (advance+x+(x-inside[1][0])*scale, y-handle), (advance+x, y))
+    p.curveTo(wave[8][1][0], (middle.real-.18*w, trough[1].imag),
+              (middle.real, trough[1].imag))
+    rise_edge(p, trough, crown, -1)
     p.closePath()
     counter = next(j for j in range(i+1, len(at)) if at[j][0] == "moveTo")
     for op, args in at[counter:]:

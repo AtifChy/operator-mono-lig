@@ -1,6 +1,6 @@
 """Check generated joins on locally built faces when available."""
 
-from math import hypot
+from math import hypot, radians, tan
 from pathlib import Path
 
 import pytest
@@ -45,6 +45,15 @@ def test_native_brackets(path):
         thickness = joined[i-3][1][-1][1] - joined[i+2][1][-1][1]
         native = tilde[3][1][-1][1] - tilde[0][1][-1][1]
         assert .70 * native < thickness < .90 * native
+        # Opposite points along the rise should grow gradually into the arch.
+        # Measure in the same upright coordinates used to draw the stroke.
+        slant = tan(radians(-font["post"].italicAngle))
+        widths = []
+        for k in range(7):
+            x, y = joined[i-3-k][1][-1]
+            u, v = joined[i+2+k][1][-1]
+            widths.append(hypot(x-u-slant*(y-v), y-v))
+        assert max(abs(a-b) for a, b in zip(widths, widths[1:])) < .16 * thickness
 
         for text in ("<$", "$>", "<$>"):
             # Chevrons extend the dollar's outer contour. Its counters vary
