@@ -59,7 +59,8 @@ def inventory(directory):
 
 def audit_builds(reference):
     import uharfbuzz as hb
-    from shaping import shape
+    from fontTools.pens.boundsPen import BoundsPen
+    from shaping import generated_sequences, shape
 
     paths = sorted((ROOT / "build").glob("OperatorMono*Lig-*.otf"))
     if not paths:
@@ -78,6 +79,20 @@ def audit_builds(reference):
         if missing:
             print("Missing or changed spacing:", *missing)
             failures += 1
+        with TTFont(path) as source:
+            glyphs = source.getGlyphSet()
+            cell = glyphs["equal"].width
+            for name, text in generated_sequences():
+                if name not in glyphs:
+                    print(f"{path.name}: missing {name}")
+                    failures += 1
+                    continue
+                bounds = BoundsPen(glyphs)
+                glyphs[name].draw(bounds)
+                if (not bounds.bounds or bounds.bounds[0] < -(len(text) - 1) * cell - .5
+                        or bounds.bounds[2] > cell + .5):
+                    print(f"{path.name}: {text} outside cells: {bounds.bounds}")
+                    failures += 1
     if failures:
         raise SystemExit(1)
 

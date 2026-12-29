@@ -114,9 +114,9 @@ class Face:
         return self.cache[char]
 
     def draw(self, name, text):
-        result = T2CharStringPen(None, None)
+        drawing = RecordingPen()
         dx = -(len(text) - 1) * self.width - self.slant * self.axis
-        pen = TransformPen(result, (1, 0, self.slant, 1, dx, 0))
+        pen = TransformPen(drawing, (1, 0, self.slant, 1, dx, 0))
 
         def place(char, center_x, center_y, max_width, max_height, stretch=False):
             outline, (x0, y0, x1, y1) = self.component(char)
@@ -134,6 +134,16 @@ class Face:
             operator_brackets.draw(text, self.width, self.axis, place)
         else:
             draw_group(pen, text, self.width, self.axis, self.stroke, place)
+        # Shearing a full-width underline or a bold tail can move it into a
+        # neighboring cell. Fit just the overhang, leaving the advance fixed.
+        bounds = BoundsPen(None)
+        drawing.replay(bounds)
+        x0, _, x1, _ = bounds.bounds
+        left = -(len(text) - 1) * self.width
+        scale = min(1, len(text) * self.width / (x1 - x0))
+        shift = max(left - x0 * scale, min(0, self.width - x1 * scale))
+        result = T2CharStringPen(None, None)
+        drawing.replay(TransformPen(result, (scale, 0, 0, 1, shift, 0)))
         return glyph_xml(name, self.width, result)
 
 
