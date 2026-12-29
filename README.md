@@ -10,6 +10,18 @@ those found in the popular [Fira Code](https://github.com/tonsky/FiraCode) font.
 These ligatures were custom created using [Glyphs](https://glyphsapp.com/).
 There are even italic versions of the ligatures.
 
+The default build includes 157 fixed sequences and contextual rules for
+long dividers, arrows and hexadecimal prefixes. The 98 operators listed in
+[`definitions/operators.txt`](definitions/operators.txt) are drawn at build
+time from your font's punctuation, stroke width and italic angle. For
+example, `0xFF` uses the font's multiplication sign for `x` only when a
+hex digit follows. The underlying text stays unchanged.
+
+Use the Python interpreter that has FontTools installed. The build calls
+`python` on Windows or `python3` elsewhere; set `PYTHON` to override the
+executable. Run `python scripts/audit.py --built` with uharfbuzz installed
+to check coverage against the 154-string Fira Code 6.2 sample.
+
 All 18 faces support continuous dividers and arrows with either or both
 heads. Type three or more hyphens or four or more equals signs for a plain
 divider. Short operators such as `--`, `==` and `===` keep their own designs.

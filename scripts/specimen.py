@@ -47,6 +47,7 @@ def main():
         cases = sorted(text for _, text in sequences(Path("ligature"), path.stem))
         if cases:
             rows = ["  ".join(cases[i:i + 12]) for i in range(0, len(cases), 12)]
+            rows.append("0xF   0xff   0x1234   0xG")
             for char in "-=":
                 rows.append(f"{char * 24}  <{char * 8}  {char * 8}>  <{char * 8}>")
             proofs.append((path, rows))

@@ -57,19 +57,51 @@ def inventory(directory):
                      if "." not in p.stem.removesuffix(".liga"))
 
 
+def audit_builds(reference):
+    import uharfbuzz as hb
+    from shaping import shape
+
+    paths = sorted((ROOT / "build").glob("OperatorMono*Lig-*.otf"))
+    if not paths:
+        raise SystemExit("No default builds found")
+    failures = 0
+    for path in paths:
+        font = hb.Font(hb.Face(path.read_bytes()))
+        missing = []
+        for text in sorted(reference):
+            plain, active = shape(font, text, False), shape(font, text, True)
+            if (plain == active or len(active) != len(text)
+                    or any(gid == 0 for gid, _ in active)
+                    or [a for _, a in active] != [a for _, a in plain]):
+                missing.append(text)
+        print(f"{path.stem}: {len(reference) - len(missing)}/{len(reference)}")
+        if missing:
+            print("Missing or changed spacing:", *missing)
+            failures += 1
+    if failures:
+        raise SystemExit(1)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refresh", type=Path, metavar="Fira_Code_v6.2.zip")
+    parser.add_argument("--built", action="store_true", help="verify actual calt output with HarfBuzz")
     args = parser.parse_args()
     if args.refresh:
         refresh(args.refresh)
     reference = set(REFERENCE.read_text(encoding="utf-8").splitlines())
+    if args.built:
+        return audit_builds(reference)
+    generated = set((ROOT / "definitions" / "operators.txt").read_text().split())
     groups = defaultdict(list)
     for directory in sorted((ROOT / "ligature").glob("*/glyphs")):
-        groups[inventory(directory)].append(directory.parent.name)
+        supported = inventory(directory) | generated | {"0xF"}
+        if (directory / "equal.run.middle.xml").exists():
+            supported |= {"===="}
+        groups[supported].append(directory.parent.name)
     for supported, faces in groups.items():
         print(", ".join(faces))
-        print(f"{len(supported)} defaults; {len(reference & supported)}/{len(reference)} reference matches")
+        print(f"{len(supported)} sample and default sequences; {len(reference & supported)}/{len(reference)} declared reference matches")
         print("Missing:", *sorted(reference - supported))
         print("Outside sample:", *sorted(supported - reference))
 

@@ -23,6 +23,16 @@ def test_standard_weights_share_default_sequences():
             assert sequences(root, face) == reference, face
 
 
+def test_reference_is_covered_without_duplicate_sequences():
+    reference = set((ROOT / "definitions/fira-code-6.2.txt").read_text().splitlines())
+    for face in (ROOT / "ligature").iterdir():
+        if not (face / "glyphs").is_dir():
+            continue
+        fixed = [text for _, text in sequences(face.parent, face.name)]
+        assert len(set(fixed)) == len(fixed)
+        assert reference <= set(fixed) | {s for s, _ in run_cases()} | {"0xF"}
+
+
 def build_font(path, cases, omit_target=None, glyphs=None):
     components = {name for target, _ in cases for name in target.removesuffix(".liga").split("_")}
     targets = {name for name, _ in cases if name != omit_target}
