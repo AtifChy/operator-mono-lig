@@ -1,34 +1,34 @@
 <Glyph name="exclam_equal_equal.liga" lsb="-1018" width="550">
     <CharString>
-        -181 898 -701 61 187 60 187 60 hstemhm
+        -181 898 -674 61 161 60 161 60 hstemhm
         -530 520 hintmask 01101000
-        468 324 rmoveto
-        -675 hlineto
+        468 325 rmoveto
+        -674 hlineto
         hintmask 01111000
-        100 187 rlineto
-        574 hlineto
+        86 161 rlineto
+        587 hlineto
         1 60 rlineto
-        -543 hlineto
-        65 122 rlineto
+        -556 hlineto
+        78 147 rlineto
         hintmask 10001000
         -51 24 rlineto
         hintmask 01111000
-        -78 -146 rlineto
-        -879 -60 847 hlineto
-        -100 -187 rlineto
-        -747 -60 715 hlineto
-        -99 -187 rlineto
-        -616 -61 583 hlineto
-        -95 -178 rlineto
+        -91 -171 rlineto
+        -866 -60 834 hlineto
+        -86 -161 rlineto
+        -748 -60 716 hlineto
+        -86 -161 rlineto
+        -630 -61 597 hlineto
+        -109 -205 rlineto
         hintmask 10001000
         54 -19 rlineto
         hintmask 01101000
-        105 197 rlineto
-        838 hlineto
+        119 224 rlineto
+        824 hlineto
         1 61 rlineto
-        -806 hlineto
-        99 187 rlineto
-        706 hlineto
+        -792 hlineto
+        86 161 rlineto
+        705 hlineto
         endchar
     </CharString>
     <Subrs/>
