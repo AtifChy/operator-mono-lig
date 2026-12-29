@@ -84,8 +84,17 @@ def test_native_brackets(path):
                 a, b = x1-x, y1-y
                 assert u*a + v*b > 0, text
                 assert abs(u*b - v*a) <= 2 * (hypot(u, v) + hypot(a, b)), text
-        for text in ("~>", "~~>", "<~", "<~~", "<~>"):
+        for text in ("~>", "~~>", "<~", "<~~", "<~>", "~~", "~-", "-~"):
             assert contours(text) == 1, text
+        for text in ("~>", "~~>", "<~", "<~~", "<~>"):
+            # Ensure no flat horizontal shelf between the wave and head.
+            last = None
+            for op, args in outline(text):
+                if op == "lineTo":
+                    dx, dy = args[0][0] - last[0], args[0][1] - last[1]
+                    assert not (abs(dx) > 25 and abs(dy) <= 2), (text, last, args[0])
+                if args:
+                    last = args[-1]
         # Each diamond contour has two flat tips and two single corners.
         assert contours("<>") == 2
         assert sum(op == "lineTo" for op, _ in outline("<>")) == 10
