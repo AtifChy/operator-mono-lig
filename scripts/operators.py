@@ -44,14 +44,14 @@ def rail(pen, left, right, y, thickness):
             (right, y + half), (right, y - half))
 
 
-def hash_pair(pen, text, w, y, stroke, place):
+def hash_pair(pen, text, w, y, stroke, place, component):
     """Extend the hash rails to meet a bracket, or its leg into a baseline."""
     reverse = text == "]#"
     center = (1.39 if reverse else .61) * w
     half = stroke * .43
     h = .56 * w
     base = y - h
-    foot = base - .19 * w
+    foot = component("_")[1][1]
     for side in (-1, 1):
         x = center + side * .19 * w
         extended = "_" in text and side == 1
@@ -74,31 +74,35 @@ def hash_pair(pen, text, w, y, stroke, place):
             right = 1.88*w
         rail(pen, left, right, y + offset*w, stroke)
     if text in ("#[", "]#"):
-        rail(pen, joint - half, joint + half, y, 1.5*w)
+        _, low, _, high = component("]" if reverse else "[")[1]
+        rail(pen, joint - half, joint + half, (high+low)/2, high-low)
         tip = (.14 if reverse else 1.86)*w
-        for sign in (-1, 1):
-            rail(pen, min(joint, tip), max(joint, tip), y + sign*(.75*w-half), 2*half)
+        for level in (low+half, high-half):
+            rail(pen, min(joint, tip), max(joint, tip), level, 2*half)
     elif text == "#(":
         end = 1.79*w
-        pen.moveTo((end, y - .79*w))
-        pen.curveTo((end-.69*w-half, y-.36*w), (end-.69*w-half, y+.36*w), (end, y+.79*w))
-        pen.lineTo((end+half, y+.79*w-stroke))
-        pen.curveTo((end-.69*w+half, y+.32*w), (end-.69*w+half, y-.32*w), (end+half, y-.79*w+stroke))
+        _, low, _, high = component("(")[1]
+        pen.moveTo((end, low))
+        pen.curveTo((end-.69*w-half, y-.36*w), (end-.69*w-half, y+.36*w), (end, high))
+        pen.lineTo((end+half, high-stroke))
+        pen.curveTo((end-.69*w+half, y+.32*w), (end-.69*w+half, y-.32*w), (end+half, low+stroke))
         pen.closePath()
     elif text == "#{":
         # Leave an open notch at the waist between the two horizontal bars.
         t = min(2*half, .165*w)
+        _, low, _, high = component("{")[1]
         for side in (-1, 1):
+            h = high-y if side == 1 else y-low
             def pt(x, dy):
                 return joint + x, y + side * dy
             p = pen if side == 1 else ReverseContourPen(pen)
             p.moveTo(pt(-t/2, 0))
             p.lineTo(pt(-t/2, .45*w))
-            p.curveTo(pt(-t/2, .72*w), pt(.08*w, .76*w), pt(.36*w, .76*w))
-            p.lineTo(pt(.57*w, .76*w))
-            p.lineTo(pt(.57*w, .76*w-t))
-            p.lineTo(pt(.36*w, .76*w-t))
-            p.curveTo(pt(.08*w+t/2, .76*w-t), pt(t/2, .72*w-t), pt(t/2, .45*w))
+            p.curveTo(pt(-t/2, h-.04*w), pt(.08*w, h), pt(.36*w, h))
+            p.lineTo(pt(.57*w, h))
+            p.lineTo(pt(.57*w, h-t))
+            p.lineTo(pt(.36*w, h-t))
+            p.curveTo(pt(.08*w+t/2, h-t), pt(t/2, h-.04*w-t), pt(t/2, .45*w))
             p.lineTo(pt(t/2, 0))
             p.closePath()
         rail(pen, joint-.23*w, joint, y, t*.76)
@@ -113,7 +117,7 @@ def hash_pair(pen, text, w, y, stroke, place):
                         (end + half, foot + 2*half))
             pen.closePath()
     elif text != "#=":
-        place(text[-1], 1.56*w, y, .62*w, 1.36*w)
+        place(text[-1], 1.56*w, y if text == "#:" else None, .79*w, 1.36*w)
 
 
 def brace_pipe(pen, text, width, axis, stroke):
@@ -218,40 +222,45 @@ def wave_at(pen, face):
         getattr(right, op)(*args)
 
 
-def draw_group(pen, text, width, axis, stroke, place):
+def draw_group(pen, text, width, axis, stroke, place, component):
     """Optically group punctuation, centering operators on the math axis."""
     length = len(text) * width
     center = length / 2
     if text == "___":
-        place("_", center, -width * .2, length, stroke, stretch=True)
+        place("_", center, None, length, width, stretch=True)
         return
     if "#" in text:
-        hash_pair(pen, text, width, axis, stroke, place)
+        hash_pair(pen, text, width, axis, stroke, place, component)
         return
     if text in ("{|", "|}"):
-        brace_pipe(pen, text, width, axis, stroke)
+        _, low, _, high = component("{" if "{" in text else "}")[1]
+        brace_pipe(TransformPen(pen, (1, 0, 0, (high-low)/(1.5*width), 0, (low+high)/2)),
+                   text, width, 0, stroke)
         return
     if text in ("[|", "|]"):
         side = 1 if text[0] == "|" else -1
         outer = center + side * width * .63
         inner = center - side * width * .26
-        rail(pen, outer - stroke/2, outer + stroke/2, axis, width * 1.5)
+        _, low, _, high = component("|")[1]
+        axis = (high+low)/2
+        rail(pen, outer - stroke/2, outer + stroke/2, axis, high-low)
         for sign in (-1, 1):
             rail(pen, min(outer, inner), max(outer, inner),
-                 axis + sign * (width*.75 - stroke/2), stroke)
+                 axis + sign * (high-low-stroke)/2, stroke)
         x = center - side * width * .49
-        polygon(pen, (x - stroke/2, axis - width*.75), (x - stroke/2, axis + width*.75),
-                (x + stroke/2, axis + width*.75), (x + stroke/2, axis - width*.75))
+        place("|", x, None, width, 2*width)
         return
     if text in ("/==", "=/="):
         x = center if text == "=/=" else width * .6
         half = stroke * .52
-        h = width * .77
+        _, low, _, high = component("/")[1]
+        h = (high-low)/2
+        mid = (high+low)/2
         dx = width * .42
-        polygon(pen, (x - dx - half, axis - h), (x + dx - half, axis + h),
-                (x + dx + half, axis + h), (x - dx + half, axis - h))
+        polygon(pen, (x - dx - half, low), (x + dx - half, high),
+                (x + dx + half, high), (x - dx + half, low))
         for offset in (-width * .2, width * .2):
-            start = width * .14 if text == "=/=" else x + offset * dx / h
+            start = width * .14 if text == "=/=" else x + (axis+offset-mid)*dx/h
             rail(pen, start, length - width * .14, axis + offset, stroke)
         return
     if text in ("=!=", "=:="):
@@ -263,7 +272,7 @@ def draw_group(pen, text, width, axis, stroke, place):
         place(text[1], center, axis, 2 * gap - .14 * width, width * 1.32)
         return
     if text in ("/\\", "\\/"):
-        high, low = axis + width * .59, axis - width * .59
+        _, low, _, high = component("/")[1]
         if text == "\\/":
             high, low = low, high
         half = stroke * .61
@@ -276,7 +285,7 @@ def draw_group(pen, text, width, axis, stroke, place):
     if text in ("//", "///"):
         for i in range(len(text)):
             x = center + (i - (len(text) - 1) / 2) * width * .57
-            place("/", x, axis, width, width * 1.56)
+            place("/", x, None, 2*width, 2*width)
         return
     if text in ("/*", "*/", "/*/"):
         # Give the star its own cell and keep both slashes identical in /*/.
@@ -294,9 +303,8 @@ def draw_group(pen, text, width, axis, stroke, place):
         return
     if text in ("**", "***"):
         for i in range(len(text)):
-            x = (i + .5) * width
-            y = axis + (.2 * width if i == 1 and len(text) == 3 else 0)
-            place("*", x, y, width * .94, width * .94)
+            x = center + (i - (len(text)-1)/2) * width * .97
+            place("*", x, None, width, width)
         return
     if text in ("..", "...", ":::"):
         step = {".": .56, ":": .59}[text[0]] * width
@@ -392,7 +400,7 @@ class Face:
         elif text in operator_brackets.SEQUENCES:
             operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke, self.component)
         else:
-            draw_group(pen, text, self.width, self.axis, self.stroke, place)
+            draw_group(pen, text, self.width, self.axis, self.stroke, place, self.component)
         wave_arrow = "~" in text and ("<" in text or ">" in text)
         if text in operator_arrows.SEQUENCES or "#" in text or text in (
                 "+++", "=/=", "/==", "[|", "|]", "<||", "<|||", "||>", "|||>"):
@@ -406,7 +414,10 @@ class Face:
         x0, _, x1, _ = bounds.bounds
         left = -(len(text) - 1) * self.width
         scale = min(1, len(text) * self.width / (x1 - x0))
-        shift = max(left - x0 * scale, min(0, self.width - x1 * scale))
+        offset = 0
+        if text in ("[|", "|]", "{|", "|}", "#!", "#:", "#?", "#_(", "#_"):
+            offset = (left + self.width - (x0+x1)*scale)/2
+        shift = max(left - x0 * scale, min(offset, self.width - x1 * scale))
         result = T2CharStringPen(None, None)
         drawing.replay(TransformPen(result, (scale, 0, 0, 1, shift, 0)))
         return glyph_xml(name, self.width, result)

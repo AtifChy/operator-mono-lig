@@ -79,19 +79,18 @@ def diamond(pen, width, axis, component):
 
     left, right = vertices("<", -1), vertices(">", 1)
 
-    def meet(a, b, c, d):
-        u, v = b[0] - a[0], b[1] - a[1]
-        x, y = d[0] - c[0], d[1] - c[1]
-        scale = ((c[0] - a[0]) * y - (c[1] - a[1]) * x) / (u*y - v*x)
-        return a[0] + scale*u, a[1] + scale*v
-
-    for a, b, c, d in ((1, 0, 2, 3), (5, 4, 6, 7)):
+    # Extending both native diagonals to their intersection makes a tall
+    # diamond. Keep the native tip cuts and cap the corners at the ink bounds.
+    bottom = min(component(c)[1][1] for c in "<>")
+    top = max(component(c)[1][3] for c in "<>")
+    inset = (left[5][0] - left[2][0]) * 1.05
+    for a, c, first, second in ((1, 2, bottom, top), (5, 6, top-inset, bottom+inset)):
         pen.moveTo(left[a])
         pen.lineTo(left[c])
-        pen.lineTo(meet(left[c], left[d], right[a], right[b]))
+        pen.lineTo((width, first))
         pen.lineTo(right[a])
         pen.lineTo(right[c])
-        pen.lineTo(meet(right[c], right[d], left[a], left[b]))
+        pen.lineTo((width, second))
         pen.closePath()
 
 
@@ -104,10 +103,8 @@ def draw(text, width, axis, place, pen, stroke, component):
             pen.lineTo(point)
         pen.closePath()
 
-    def bar(x, height):
-        left, right = x - stroke / 2, x + stroke / 2
-        polygon((left, axis - height), (left, axis + height),
-                (right, axis + height), (right, axis - height))
+    def bar(x):
+        place("|", x, None, width, 2 * width)
 
     def angle(char, x):
         place(char, x, axis, width, 2 * width)
@@ -118,7 +115,7 @@ def draw(text, width, axis, place, pen, stroke, component):
 
     if text == "|||":
         for i in (-1, 0, 1):
-            bar(center + i * width, .78 * width)
+            bar(center + i * width * .9)
         return
 
     if text in ("<||", "<|||", "||>", "|||>"):
@@ -126,17 +123,19 @@ def draw(text, width, axis, place, pen, stroke, component):
         sign = 1 if text.startswith("<") else -1
         count = len(text) - 2
         char = "<" if sign == 1 else ">"
-        l, b, r, t = component(char)[1]
-        step = .86 * width
-        x = center - sign * count * step / 2
-        angle(char, x)
-        base = x + sign * ((r-l)/2 - .32 * stroke)
+        outline, (l, b, r, t) = component(char)
+        _, low, _, high = component("|")[1]
+        scale = (high-low)/(t-b)
+        step = width
+        x = center - sign * (count * step + .18*stroke) / 2
+        outline.replay(TransformPen(pen, (scale, 0, 0, scale,
+                                         x - scale*(l+r)/2, low - scale*b)))
+        base = x + sign * (scale*(r-l)/2 - .32 * stroke)
         # Follow the source angle's winding at the two intersections.
-        half = (t-b)/2
-        polygon((base-stroke/2, axis-half), (base+stroke/2, axis-half),
-                (base+stroke/2, axis+half), (base-stroke/2, axis+half))
+        polygon((base-stroke/2, low), (base+stroke/2, low),
+                (base+stroke/2, high), (base-stroke/2, high))
         for i in range(1, count + 1):
-            bar(base + sign * i * step, half)
+            bar(base + sign * i * step)
         return
 
     mark = text.strip("<>")
@@ -150,7 +149,7 @@ def draw(text, width, axis, place, pen, stroke, component):
             shift = step / 2
             x += shift if text.startswith("<") else -shift
         if mark == "|":
-            bar(x, .71 * width)
+            bar(x)
         else:
             place(mark, x, axis, .91 * width, 1.55 * width)
         for sign, char in ((-1, "<"), (1, ">")):

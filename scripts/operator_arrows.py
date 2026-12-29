@@ -12,7 +12,7 @@ def draw(pen, text, width, axis, stroke, component):
     half = stroke / 2
     left = width * .16
     right = len(text) * width - left
-    height = width * .51
+    _, bottom, _, top = component("|")[1]
 
     def polygon(*points):
         pen.moveTo(points[0])
@@ -26,9 +26,9 @@ def draw(pen, text, width, axis, stroke, component):
 
     if text == "_|_":
         center = (left + right) / 2
-        bar(left, right, axis - height)
-        polygon((center - half, axis + height), (center + half, axis + height),
-                (center + half, axis - height), (center - half, axis - height))
+        bar(left, right, bottom + half)
+        polygon((center - half, top), (center + half, top),
+                (center + half, bottom + half), (center - half, bottom + half))
         return
 
     def terminal(chars, x, direction):
@@ -36,8 +36,7 @@ def draw(pen, text, width, axis, stroke, component):
             if char == "|":
                 edge = x + direction * stroke
                 low, high = sorted((x, edge))
-                polygon((low, axis + height), (high, axis + height),
-                        (high, axis - height), (low, axis - height))
+                polygon((low, top), (high, top), (high, bottom), (low, bottom))
                 x += direction * width * .43
                 join = edge - direction * half
                 continue
