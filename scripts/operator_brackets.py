@@ -1,12 +1,86 @@
 """Optically group functional operators using each face's own symbols."""
 
-from math import hypot
+from fontTools.misc.bezierTools import splitCubicAtT
+from fontTools.pens.transformPen import TransformPen
 
 SEQUENCES = """$> *> +> <$ <$> <* <*> <+ <+> <> <<< >>> <|> <|| <|||
 ||> |||> ||| :< :<: :> :>: <: <:< <:> >: >:< >:>""".split()
 
 
-def draw(text, width, axis, place, pen, stroke):
+def dollar(text, width, axis, component, pen):
+    """Splice each chevron into the native dollar at its matching terminal."""
+    outline, (x0, y0, x1, y1) = component("$")
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    center = (len(text) / 2 + {"<$": .4, "$>": -.4, "<$>": 0}[text]) * width
+    p = TransformPen(pen, (1, 0, 0, 1, center - cx, axis - cy))
+    ops = outline.value
+
+    def toward(a, b, t):
+        return tuple(u + (v - u) * t for u, v in zip(a, b))
+
+    # Both terminals are short cuts between two cubics. Trim those curves
+    # before the cut and carry their tangents into the joined diagonal.
+    joins = {}
+    for i, (op, args) in enumerate(ops):
+        if op == "lineTo" and abs(args[0][0] - cx) > .28 * width:
+            char = "<" if args[0][0] < cx else ">"
+            if char in text:
+                joins[i-1] = char
+    if len(joins) != len(text) - 1:
+        raise ValueError(f"Unrecognized dollar terminals for {text}")
+
+    i = 0
+    while i < len(ops):
+        op, args = ops[i]
+        if i not in joins:
+            getattr(p, op)(*args)
+            i += 1
+            continue
+        char = joins[i]
+        sign = 1 if char == ">" else -1
+        shape, (l, b, r, t) = component(char)
+        dx = cx + sign * width * .81 - (l + r) / 2
+        dy = cy - (b + t) / 2
+        # Native order: free cap, outer tip, joined cap, inner tip.
+        v = [(x + dx, y + dy) for _, points in shape.value for x, y in points]
+        start, _ = splitCubicAtT(ops[i-1][1][-1], *args, .66)
+        _, end = splitCubicAtT(ops[i+1][1][-1], *ops[i+2][1], .34)
+        p.curveTo(*start[1:])
+        p.curveTo(toward(start[3], start[2], -1.2), toward(v[6], v[5], .68), v[6])
+        for j in (7, 0, 1, 2):
+            p.lineTo(v[j])
+        p.curveTo(toward(v[2], v[3], .68), toward(end[0], end[1], -1.2), end[0])
+        p.curveTo(*end[1:])
+        i += 3
+
+
+def diamond(pen, width, axis, component):
+    """Miter the native diagonals instead of overlapping their cut ends."""
+    def vertices(char, sign):
+        shape, (l, b, r, t) = component(char)
+        dx = width + sign * .83 * width - (l if sign < 0 else r)
+        dy = axis - (b + t) / 2
+        return [(x + dx, y + dy) for _, points in shape.value for x, y in points]
+
+    left, right = vertices("<", -1), vertices(">", 1)
+
+    def meet(a, b, c, d):
+        u, v = b[0] - a[0], b[1] - a[1]
+        x, y = d[0] - c[0], d[1] - c[1]
+        scale = ((c[0] - a[0]) * y - (c[1] - a[1]) * x) / (u*y - v*x)
+        return a[0] + scale*u, a[1] + scale*v
+
+    for a, b, c, d in ((1, 0, 2, 3), (5, 4, 6, 7)):
+        pen.moveTo(left[a])
+        pen.lineTo(left[c])
+        pen.lineTo(meet(left[c], left[d], right[a], right[b]))
+        pen.lineTo(right[a])
+        pen.lineTo(right[c])
+        pen.lineTo(meet(right[c], right[d], left[a], left[b]))
+        pen.closePath()
+
+
+def draw(text, width, axis, place, pen, stroke, component):
     center = len(text) * width / 2
 
     def polygon(*points):
@@ -20,15 +94,11 @@ def draw(text, width, axis, place, pen, stroke):
         polygon((left, axis - height), (left, axis + height),
                 (right, axis + height), (right, axis - height))
 
-    # Offset the inside diagonals along their normals. The surrounding pen
-    # applies the face's slant to both contours together.
+    def angle(char, x):
+        place(char, x, axis, width, 2 * width)
+
     if text == "<>":
-        dx, dy = .86 * width, .57 * width
-        scale = 1 - .92 * stroke * hypot(dx, dy) / (dx * dy)
-        polygon((center - dx, axis), (center, axis + dy),
-                (center + dx, axis), (center, axis - dy))
-        polygon((center - dx * scale, axis), (center, axis - dy * scale),
-                (center + dx * scale, axis), (center, axis + dy * scale))
+        diamond(pen, width, axis, component)
         return
 
     if text == "|||":
@@ -40,51 +110,29 @@ def draw(text, width, axis, place, pen, stroke):
         # The pipe nearest the chevron closes the head.
         sign = 1 if text.startswith("<") else -1
         count = len(text) - 2
-        depth, height = 1.17 * width, .74 * width
-        step = .78 * width
-        tip = center - sign * (depth + count * step) / 2
-        base = tip + sign * depth
-        inset = .92 * stroke * hypot(depth, height) / height
-        inner = base - sign * stroke
-        rise = height * (depth - stroke - inset) / depth
-        polygon((tip, axis), (base, axis + sign * height),
-                (base, axis - sign * height))
-        polygon((tip + sign * inset, axis), (inner, axis - sign * rise),
-                (inner, axis + sign * rise))
+        char = "<" if sign == 1 else ">"
+        l, b, r, t = component(char)[1]
+        step = .86 * width
+        x = center - sign * count * step / 2
+        angle(char, x)
+        base = x + sign * ((r-l)/2 - .32 * stroke)
+        # Follow the source angle's winding at the two intersections.
+        half = (t-b)/2
+        polygon((base-stroke/2, axis-half), (base+stroke/2, axis-half),
+                (base+stroke/2, axis+half), (base-stroke/2, axis+half))
         for i in range(1, count + 1):
-            bar(base + sign * (i * step - stroke / 2), .69 * width)
+            bar(base + sign * i * step, half)
         return
 
     mark = text.strip("<>")
     if mark == "$":
-        # Retain the native diagonal stem and asymmetric terminals. Join
-        # only the lower left and upper right arms, leaving the others open.
-        x = center + {"<$": .32, "$>": -.32, "<$>": 0}[text] * width
-        place("$", x, axis, width, 1.6 * width)
-        for sign, char in ((-1, "<"), (1, ">")):
-            if char not in text:
-                continue
-            def point(dx, dy):
-                return x + sign * width * dx, axis + sign * width * dy
-
-            reach = 1.16 if len(text) == 3 else .93
-            h = .46 * stroke / width
-            inset = h * hypot(reach - .32, .41) / .41
-            # Match the counterclockwise outer contour of the source dollar.
-            polygon(point(reach + inset, 0), point(.35, .405 + h),
-                    point(.23, .42 + h), point(.23, .42 - h),
-                    point(.35, .405 - h), point(reach - inset, 0),
-                    point(.49, -.36 + h), point(.49, -.36 - h))
+        dollar(text, width, axis, component, pen)
         return
     if mark in ("|", "*", "+"):
-        gap = (.27 if mark == "|" else .56) * width
-        depth = (.72 if len(text) == 3 else .65) * width
-        height = (.56 if mark == "|" else .53) * width
-        thickness = .92 * stroke * hypot(depth, height)
-        offset = thickness / (2 * height)
+        step = (.64 if mark == "|" else .94) * width
         x = center
         if len(text) == 2:
-            shift = (gap + depth + offset - .44 * width) / 2
+            shift = step / 2
             x += shift if text.startswith("<") else -shift
         if mark == "|":
             bar(x, .71 * width)
@@ -93,21 +141,16 @@ def draw(text, width, axis, place, pen, stroke):
         for sign, char in ((-1, "<"), (1, ">")):
             if char not in text:
                 continue
-            end = x + sign * gap
-            tip = end + sign * depth
-            outer = height + thickness / (2 * depth)
-            inner = height - thickness / (2 * depth)
-            polygon((tip + sign * offset, axis), (end, axis - sign * outer),
-                    (end, axis - sign * inner), (tip - sign * offset, axis),
-                    (end, axis + sign * inner), (end, axis + sign * outer))
+            angle(char, x + sign * step)
         return
 
     # Preserve the native colon pairings and nested chevrons.
-    advance = .62 if text in ("<<<", ">>>") else .83
+    advance = .77 if text in ("<<<", ">>>") else .83
     spans = [width * (.53 if char == ":" else advance) for char in text]
     x = (len(text) * width - sum(spans)) / 2
     for char, span in zip(text, spans):
-        max_width = width * .74 if char in "<>" else span * .85
-        max_height = width * (.84 if char == ":" else 1.12)
-        place(char, x + span / 2, axis, max_width, max_height)
+        if char in "<>":
+            angle(char, x + span / 2)
+        else:
+            place(char, x + span / 2, axis, span * .85, width * .84)
         x += span

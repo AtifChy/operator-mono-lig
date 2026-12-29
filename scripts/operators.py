@@ -350,13 +350,14 @@ class Face:
             outline.replay(TransformPen(pen, (sx, 0, 0, sy, x, y)))
 
         if text in operator_arrows.SEQUENCES:
-            operator_arrows.draw(pen, text, self.width, self.axis, self.stroke)
+            operator_arrows.draw(pen, text, self.width, self.axis, self.stroke, self.component)
         elif text in operator_brackets.SEQUENCES:
-            operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke)
+            operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke, self.component)
         else:
             draw_group(pen, text, self.width, self.axis, self.stroke, place)
         wave_arrow = "~" in text and ("<" in text or ">" in text)
-        if wave_arrow or "#" in text or "$" in text or text in ("+++", "=/=", "/==", "[|", "|]"):
+        if text in operator_arrows.SEQUENCES or "#" in text or text in (
+                "+++", "=/=", "/==", "[|", "|]", "<||", "<|||", "||>", "|||>"):
             drawing = merged(drawing)
         if wave_arrow and sum(op == "moveTo" for op, _ in drawing.value) != 1:
             raise ValueError(f"Expected a single connected outline for {text}")

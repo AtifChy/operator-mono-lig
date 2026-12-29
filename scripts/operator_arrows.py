@@ -1,10 +1,14 @@
 """Joined arrow, turnstile and wave operators, in upright cell coordinates."""
 
+from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.pens.transformPen import TransformPen
+
 SEQUENCES = """-< -<< ->> -| -~ <-< <-| <<- <<->> <=| =>> >- >-> >>-
 _|_ |- |-> |=> ||- ~- ~> ~~> <~ <~> <~~ ~~""".split()
 
 
-def draw(pen, text, width, axis, stroke):
+def draw(pen, text, width, axis, stroke, component):
     half = stroke / 2
     left = width * .16
     right = len(text) * width - left
@@ -37,19 +41,17 @@ def draw(pen, text, width, axis, stroke):
                 x += direction * width * .43
                 join = edge - direction * half
                 continue
-            # Point away from the shaft for a normal head, inward for a tail.
-            outward = (char == "<") == (direction == 1)
-            depth = width * .59
-            tip = x if outward else x + direction * depth
-            sign = direction if outward else -direction
-            back = tip + sign * depth
-            pts = [(tip, axis + half), (back, axis + height + half),
-                   (back + sign * half, axis + height - half),
-                   (tip + sign * stroke * 1.18, axis),
-                   (back + sign * half, axis - height + half),
-                   (back, axis - height - half), (tip, axis - half)]
-            polygon(*(pts if sign == 1 else pts[::-1]))
-            join = tip + direction * half
+            outline, (x0, y0, x1, y1) = component(char)
+            dx = x - (x0 if direction == 1 else x1)
+            dy = axis - (y0 + y1) / 2
+            # Match the shaft's clockwise winding so overlaps stay filled.
+            area = AreaPen(None)
+            outline.replay(area)
+            target = ReverseContourPen(pen) if area.value > 0 else pen
+            outline.replay(TransformPen(target, (1, 0, 0, 1, dx, dy)))
+
+            # Join inside the tip, including when it points into the shaft.
+            join = dx + (x0 + half if char == "<" else x1 - half)
             x += direction * width * .62
         return join if chars else x
 
@@ -60,9 +62,11 @@ def draw(pen, text, width, axis, stroke):
     shaft = text[len(prefix):len(text) - len(suffix)]
     if shaft == "=":
         offset = width * .2
+        # Follow the native diagonals out from the tip to each rail.
+        inset = offset * 1.2
         for y in (axis + offset, axis - offset):
-            bar(start + (offset if prefix.startswith("<") else 0),
-                end - (offset if suffix.endswith(">") else 0), y)
+            bar(start + (inset if prefix.startswith("<") else 0),
+                end - (inset if suffix.endswith(">") else 0), y)
     elif "~" in shaft:
         # Fit whole lobes between joins. Single-headed arrows have a
         # trough at each end, so the two directions mirror one another.
