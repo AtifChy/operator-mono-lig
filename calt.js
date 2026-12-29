@@ -41,7 +41,7 @@ const runRule = stem => {
 } ${stem}_run;`
 }
 
-const gencalt = ligatures => {
+const gencalt = (ligatures, { hex = false } = {}) => {
   const rules = new Map()
   ligatures
     .filter(l => l.name.endsWith('.liga') || l.name !== l.glyph)
@@ -52,6 +52,11 @@ const gencalt = ligatures => {
       if (!rules.has(label)) rules.set(label, makeRule(label, glyph))
     })
   const available = new Set(ligatures.map(l => l.glyph))
+  if (hex) {
+    rules.set('hex_prefix', `lookup hex_prefix {
+  sub zero x' [zero one two three four five six seven eight nine a b c d e f A B C D E F] by multiply;
+} hex_prefix;`)
+  }
   for (const stem of ['hyphen', 'equal']) {
     if (['start', 'middle', 'end', 'left', 'right'].every(part => available.has(`${stem}.run.${part}`))) {
       rules.set(`${stem}_run`, runRule(stem))

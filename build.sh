@@ -16,7 +16,7 @@ build_font() {
     echo Building "$1"
     source_ttx="./build/source-$otf.ttx"
     ttx -f -o "$source_ttx" "$source"
-    FONT_TTX_PATH="$source_ttx" node index.js "$otf" "$flags"
+    FONT_SOURCE_OTF="$source" FONT_TTX_PATH="$source_ttx" node index.js "$otf" "$flags"
 
     ttx -f "./build/$1.ttx"
     if [[ $lig == *"SSm"* ]]; then

@@ -7,7 +7,8 @@ from xml.etree import ElementTree as ET
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from scripts.shaping import check_font, run_cases, sequences
+from scripts.shaping import check_font, generated_sequences, run_cases, sequences
+from fontTools.agl import UV2AGL
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,6 +26,10 @@ def test_standard_weights_share_default_sequences():
 def build_font(path, cases, omit_target=None, glyphs=None):
     components = {name for target, _ in cases for name in target.removesuffix(".liga").split("_")}
     targets = {name for name, _ in cases if name != omit_target}
+    hex_chars = "0123456789abcdefABCDEFGx"
+    if glyphs:
+        components.update(UV2AGL[ord(c)] for c in hex_chars)
+        components.add("multiply")
     names = [".notdef", *sorted(components)]
     names += sorted({p + ".spacer" for target in targets
                      for p in target.removesuffix(".liga").split("_")[:-1]})
@@ -38,9 +43,14 @@ def build_font(path, cases, omit_target=None, glyphs=None):
     fb.setupGlyf({name: glyph for name in names})
     metrics = {name: (600, 0) for name in names}
     if glyphs:
+        generated = {name for name, _ in generated_sequences()}
+        generated.update(part + ".spacer" for name, _ in generated_sequences()
+                         for part in name.split("_")[:-1])
         cell = int(ET.parse(glyphs / "equal_equal.liga.xml").getroot().attrib["width"])
         for name in names:
-            if name.endswith((".spacer", ".liga")) or name in segments:
+            if name in generated and not (glyphs / (name + ".xml")).exists():
+                metrics[name] = (cell, 0)
+            elif name.endswith((".spacer", ".liga")) or name in segments:
                 attrs = ET.parse(glyphs / (name + ".xml")).getroot().attrib
                 assert attrs["name"] == name
                 metrics[name] = (int(attrs["width"]), int(attrs["lsb"]))
@@ -48,11 +58,14 @@ def build_font(path, cases, omit_target=None, glyphs=None):
                 metrics[name] = (cell, 0)
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=800, descent=-200)
-    fb.setupCharacterMap({
+    cmap = {
         ord(char): component
         for target, text in cases
         for component, char in zip(target.removesuffix(".liga").split("_"), text)
-    })
+    }
+    if glyphs:
+        cmap.update({ord(c): UV2AGL[ord(c)] for c in hex_chars})
+    fb.setupCharacterMap(cmap)
     fb.setupNameTable({"familyName": "Shaping Test", "styleName": "Regular"})
     fb.setupOS2()
     fb.setupPost()
@@ -62,9 +75,10 @@ def build_font(path, cases, omit_target=None, glyphs=None):
         {"name": name, "glyph": name} for name, _ in cases if name != omit_target
     ]
     feature_input.extend({"name": name, "glyph": name} for name in segments)
-    js = "const fs=require('fs'); const {gencalt}=require('./calt.js'); process.stdout.write(gencalt(JSON.parse(fs.readFileSync(0,'utf8'))));"
+    js = """const fs=require('fs'); const {gencalt}=require('./calt.js');
+    process.stdout.write(gencalt(JSON.parse(fs.readFileSync(0,'utf8')), {hex: process.argv[1]==='yes'}));"""
     result = subprocess.run(
-        ["node", "-e", js], cwd=ROOT, input=json.dumps(feature_input),
+        ["node", "-e", js, "yes" if glyphs else "no"], cwd=ROOT, input=json.dumps(feature_input),
         text=True, capture_output=True, check=True,
     )
     from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
@@ -85,7 +99,7 @@ def test_real_calt_generator_shapes_all_face_default_sequences(tmp_path):
         font_path = tmp_path / f"{face}.ttf"
         build_font(font_path, cases, glyphs=xml_root / face / "glyphs")
         passed, failed = check_font(font_path, xml_root)
-        assert passed == len(cases) + len(list(run_cases()))
+        assert passed == len(cases) + len(list(run_cases())) + 5
         assert failed == 0
 
 

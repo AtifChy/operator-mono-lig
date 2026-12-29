@@ -7,9 +7,16 @@ import argparse
 import sys
 from pathlib import Path
 
-from fontTools.agl import AGL2UV
+from fontTools.agl import AGL2UV, UV2AGL
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
+
+REGISTRY = Path(__file__).resolve().parents[1] / "definitions" / "operators.txt"
+
+
+def generated_sequences():
+    for text in REGISTRY.read_text().split():
+        yield "_".join(UV2AGL[ord(c)] for c in text) + ".liga", text
 
 
 def sequences(xml_root: Path, face: str) -> list[tuple[str, str]]:
@@ -20,6 +27,8 @@ def sequences(xml_root: Path, face: str) -> list[tuple[str, str]]:
         parts = name.split("_")
         if parts and all(part in AGL2UV for part in parts):
             result.append((name + ".liga", "".join(chr(AGL2UV[p]) for p in parts)))
+    if (xml_root / face / "glyphs" / "equal.run.start.xml").exists():
+        result.extend(generated_sequences())
     return result
 
 
@@ -78,6 +87,16 @@ def check_font(font_path: Path, xml_root: Path) -> tuple[int, int]:
             print(f"PASS {font_path.name}: {text!r} -> {target} ({expected})")
             passed += 1
     if (xml_root / font_path.stem / "glyphs" / "equal.run.start.xml").exists():
+        for text in ("0xF", "0xff", "0x2", "0x", "0xG"):
+            expected = shape(hb_font, text, False)
+            if len(text) > 2 and text[2] in "0123456789abcdefABCDEF":
+                expected[1] = (glyph_ids.get("multiply"), expected[1][1])
+            if shape(hb_font, text, True) == expected:
+                passed += 1
+                print(f"PASS {font_path.name}: {text!r}")
+            else:
+                failed += 1
+                print(f"FAIL {font_path.name}: {text!r} hex context")
         for text, names in run_cases():
             plain = shape(hb_font, text, False)
             enabled = shape(hb_font, text, True)

@@ -1,5 +1,6 @@
 // @ts-nocheck
 const fs = require('fs');
+const { execFileSync } = require('child_process');
 const os = require('os');
 if (!os.EOL) {
   os.EOL = process.platform === 'win32' ? '\r\n' : '\n';
@@ -12,6 +13,7 @@ const { DOMParser, XMLSerializer } = require('xmldom');
 const format = require('xml-formatter');
 let fontName;
 let ligFontName;
+let generated = {};
 
 const regExWhitespace = /^\s+$/;
 const NodeType = {};
@@ -31,6 +33,11 @@ function main() {
   console.log(`Reading original font file ${srcFileName}`);
   const xml = fs.readFileSync(srcFileName, 'utf-8');
   dom = new DOMParser().parseFromString(xml);
+  if (process.env.FONT_SOURCE_OTF) {
+    const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+    const json = execFileSync(python, ['scripts/operators.py', process.env.FONT_SOURCE_OTF]);
+    generated = JSON.parse(json);
+  }
 
   const profiles = getProfiles();
 
@@ -52,6 +59,8 @@ const buildFont = (profile, options) => {
       .readdirSync(`./ligature/${ligFontName}/glyphs`)
       .filter((file) => /\.xml$/.test(file))
       .map((file) => file.replace('.xml', ''))
+      .concat(Object.keys(generated))
+      .filter((name, i, names) => names.indexOf(name) === i)
   )
     .filter((name) => !/\d+\.liga$/.test(name)) // skip alternates (ends with .#)
     .filter((name) => filterLigatures(name, profile.ligatures))
@@ -64,8 +73,8 @@ const buildFont = (profile, options) => {
   processPatch('glyphs', patchGlyphs, dom, ligatures);
   processPatch('hmtx', patchHmtx, dom);
 
-    const feature = calt.gencalt(ligatures);
-    fs.writeFileSync('./features/calt.fea', feature);
+  const feature = calt.gencalt(ligatures, { hex: true });
+  fs.writeFileSync('./features/calt.fea', feature);
 
   console.log(`Writing ligature font file ${dstFileName}`);
   fs.writeFileSync(dstFileName, format(serialize(dom)));
@@ -137,8 +146,7 @@ const mapLigatures = (name, mappings) => {
 };
 
 const filterGlyphsExists = ({ glyph }) => {
-  const exists = fs.existsSync(`./ligature/${ligFontName}/glyphs/${glyph}.xml`);
-  return exists;
+  return !!generated[glyph] || fs.existsSync(`./ligature/${ligFontName}/glyphs/${glyph}.xml`);
 };
 
 const sortLigatures = (ligatures) => {
@@ -166,7 +174,8 @@ const compareProperty = (a, b) => {
 
 const loadXml = (name) => {
   const fileName = `./ligature/${ligFontName}/${name}.xml`;
-  const xml = fs.readFileSync(fileName, 'utf-8');
+  const xml = name.startsWith('glyphs/') && !fs.existsSync(fileName)
+    ? generated[name.slice(7)] : fs.readFileSync(fileName, 'utf-8');
   return new DOMParser().parseFromString(xml);
 };
 

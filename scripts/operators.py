@@ -1,0 +1,149 @@
+"""Draw local ligatures using the supplied face's proportions and punctuation."""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+from fontTools.agl import UV2AGL
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+from outlines import glyph_xml
+
+REGISTRY = Path(__file__).resolve().parents[1] / "definitions" / "operators.txt"
+
+
+def polygon(pen, *points):
+    pen.moveTo(points[0])
+    for point in points[1:]:
+        pen.lineTo(point)
+    pen.closePath()
+
+
+def draw_group(pen, text, width, axis, stroke, place):
+    """Optically group punctuation, centering operators on the math axis."""
+    length = len(text) * width
+    center = length / 2
+    if text == "___":
+        place("_", center, -width * .2, length, stroke, stretch=True)
+        return
+    if text == "/==":
+        place("/", width * .58, axis, width * .84, width * 1.45)
+        place("=", width * 1.94, axis, width * 1.82, width, stretch=True)
+        return
+    if text in ("=!=","=/=", "=:="):
+        # Keep the central symbol clear between the two equality arms.
+        gap = width * (.32 if text != "=/=" else .52)
+        for side in (-1, 1):
+            span = center - gap - .14 * width
+            place("=", center + side * (gap + span / 2), axis, span, width, stretch=True)
+        place(text[1], center, axis, 2 * gap - .14 * width, width * 1.32)
+        return
+    if text in ("/\\", "\\/"):
+        high, low = axis + width * .59, axis - width * .59
+        if text == "\\/":
+            high, low = low, high
+        half = stroke * .61
+        polygon(pen, (center - .82 * width, low), (center - half, high),
+                (center + half, high), (center + .82 * width, low),
+                (center + .82 * width - 2 * half, low),
+                (center, high + math.copysign(2 * half, low - high)),
+                (center - .82 * width + 2 * half, low))
+        return
+    if text in ("//", "///"):
+        for i in range(len(text)):
+            x = center + (i - (len(text) - 1) / 2) * width * .57
+            place("/", x, axis, width, width * 1.56)
+        return
+    if text in ("/*", "*/"):
+        side = 1 if text == "/*" else -1
+        place("/", center - side * width * .34, axis, width, width * 1.54)
+        place("*", center + side * width * .34, axis, width * .66, width * .71)
+        return
+    if text in ("..", "...", ":::", "**", "***", "+++"):
+        step = {".": .56, ":": .59, "*": .79, "+": .85}[text[0]] * width
+        for i, char in enumerate(text):
+            x = center + (i - (len(text) - 1) / 2) * step
+            place(char, x, None if char == "." else axis, step * .88, width * 1.2)
+        return
+    if text in ("##", "###", "####"):
+        for i in range(len(text)):
+            x = center + (i - (len(text) - 1) / 2) * width * .83
+            place("#", x, axis, width * .87, width * 1.26)
+        return
+    # Group the remaining paired forms according to their actual ink bounds.
+    # Retain baseline punctuation and align brackets by optical center.
+    widths = {".": .28, ":": .31, "!": .37, "|": .27, "_": .74}
+    sizes = [widths.get(c, .82) * width for c in text]
+    gap = width * .13
+    x = center - (sum(sizes) + (len(text) - 1) * gap) / 2
+    for char, size in zip(text, sizes):
+        y = None if char in ".!_?" else axis
+        place(char, x + size / 2, y, size, width * 1.42)
+        x += size + gap
+
+
+class Face:
+    def __init__(self, font):
+        self.glyphs = font.getGlyphSet()
+        self.cmap = font.getBestCmap()
+        self.width = self.glyphs["equal"].width
+        self.slant = math.tan(math.radians(-font["post"].italicAngle))
+        self.cache = {}
+        equal, (_, bottom, _, top) = self.component("=")
+        self.axis = (top + bottom) / 2
+        levels = sorted({y for _, args in equal.value for _, y in args})
+        self.stroke = levels[1] - levels[0]
+
+    def component(self, char):
+        if char not in self.cache:
+            recording = RecordingPen()
+            # Remove the native slant before positioning; shear the whole
+            # composition once, including any custom geometry.
+            self.glyphs[self.cmap[ord(char)]].draw(
+                TransformPen(recording, (1, 0, -self.slant, 1, 0, 0)))
+            bounds = BoundsPen(None)
+            recording.replay(bounds)
+            self.cache[char] = recording, bounds.bounds
+        return self.cache[char]
+
+    def draw(self, name, text):
+        result = T2CharStringPen(None, None)
+        dx = -(len(text) - 1) * self.width - self.slant * self.axis
+        pen = TransformPen(result, (1, 0, self.slant, 1, dx, 0))
+
+        def place(char, center_x, center_y, max_width, max_height, stretch=False):
+            outline, (x0, y0, x1, y1) = self.component(char)
+            sy = min(1, max_height / (y1 - y0))
+            sx = max_width / (x1 - x0)
+            if not stretch:
+                sx = sy = min(sx, sy)
+            x = center_x - sx * (x0 + x1) / 2
+            y = 0 if center_y is None else center_y - sy * (y0 + y1) / 2
+            outline.replay(TransformPen(pen, (sx, 0, 0, sy, x, y)))
+
+        draw_group(pen, text, self.width, self.axis, self.stroke, place)
+        return glyph_xml(name, self.width, result)
+
+
+def generate(font):
+    face = Face(font)
+    output = {}
+    for text in REGISTRY.read_text().split():
+        parts = [UV2AGL[ord(c)] for c in text]
+        name = "_".join(parts) + ".liga"
+        output[name] = face.draw(name, text)
+        for part in parts[:-1]:
+            spacer = part + ".spacer"
+            output[spacer] = (f'<Glyph name="{spacer}" width="{face.width}" lsb="0">'
+                              '<CharString>endchar</CharString><Subrs/><GlobalSubrs/></Glyph>')
+    return output
+
+
+if __name__ == "__main__":
+    with TTFont(sys.argv[1]) as source:
+        print(json.dumps(generate(source)))

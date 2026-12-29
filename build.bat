@@ -35,6 +35,7 @@ if not exist "%source%" exit /b 0
 
 @echo Building %lig%
 set "FONT_TTX_PATH=.\build\source-%otf%.ttx"
+set "FONT_SOURCE_OTF=%source%"
 ttx -f -o "%FONT_TTX_PATH%" "%source%"
 if errorlevel 1 exit /b 1
 node index.js %otf% %flags%
