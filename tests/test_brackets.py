@@ -37,8 +37,14 @@ def test_native_brackets(path):
         tilde = outline("~")
         # Recover translation from the left terminal, independently of @.
         cut = next(args[0] for op, args in joined if op == "lineTo" and args[0][0] < 0)
-        for segment in shifted(tilde[4:-1], cut[0] - tilde[6][1][0][0]):
+        for segment in shifted(tilde[5:8], cut[0] - tilde[6][1][0][0]):
             assert segment in joined
+        # The trough should be visibly lighter than the unjoined tilde.
+        i = next(i for i, (op, args) in enumerate(joined)
+                 if op == "lineTo" and args[0] == cut)
+        thickness = joined[i-3][1][-1][1] - joined[i+2][1][-1][1]
+        native = tilde[3][1][-1][1] - tilde[0][1][-1][1]
+        assert .70 * native < thickness < .90 * native
 
         for text in ("<$", "$>", "<$>"):
             # Chevrons extend the dollar's outer contour. Its counters vary

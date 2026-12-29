@@ -174,20 +174,31 @@ def wave_at(pen, face):
     for op, args in at[4:i]:
         getattr(right, op)(*args)
     right.curveTo(*upper[1:])
-    # Only replace the rising end of ~. Follow the tangent of the @ arc
-    # into the original trough and keep the native angled cut at the left.
+    # Ease both edges toward the middle at the trough, preserving the
+    # horizontal tangents and leaving the native left lobe untouched.
     x, y = upper[-1]
-    scale = .24*w / (upper[-2][1] - y)
-    high = wave[3][1][-1]
-    low = wave[0][1][-1]
-    p.curveTo((advance+x+(x-upper[-2][0])*scale, y-.24*w),
+    top = wave[3][1][-1]
+    bottom = wave[0][1][-1]
+    trim = (top[1] - bottom[1] - .85 * face.stroke) / 2
+    high = top[0], top[1] - trim
+    low = bottom[0], bottom[1] + trim
+    # Bring the tangents closer together in the lighter weights.
+    correction = max(0, .195*w - face.stroke)
+    handle = .22*w + .52*correction
+    scale = handle / (upper[-2][1] - y)
+    p.curveTo((advance+x+(x-upper[-2][0])*scale, y-handle),
               (high[0]+.13*w, high[1]), high)
-    for op, args in wave[4:-1]:
+    a, b, c = wave[4][1]
+    p.curveTo((a[0], a[1]-trim), b, c)
+    for op, args in wave[5:8]:
         getattr(p, op)(*args)
+    a, b, _ = wave[8][1]
+    p.curveTo(a, (b[0], b[1]+trim), low)
     x, y = inside[0]
-    scale = .22*w / (inside[1][1] - y)
-    p.curveTo((low[0]+.24*w, low[1]),
-              (advance+x+(x-inside[1][0])*scale, y-.22*w), (advance+x, y))
+    handle = .18*w - .54*correction
+    scale = handle / (inside[1][1] - y)
+    p.curveTo((low[0]+.19*w-.10*correction, low[1]),
+              (advance+x+(x-inside[1][0])*scale, y-handle), (advance+x, y))
     p.closePath()
     counter = next(j for j in range(i+1, len(at)) if at[j][0] == "moveTo")
     for op, args in at[counter:]:
