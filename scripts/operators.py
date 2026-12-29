@@ -154,7 +154,7 @@ class Face:
         if text in operator_arrows.SEQUENCES:
             operator_arrows.draw(pen, text, self.width, self.axis, self.stroke)
         elif text in operator_brackets.SEQUENCES:
-            operator_brackets.draw(text, self.width, self.axis, place)
+            operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke)
         else:
             draw_group(pen, text, self.width, self.axis, self.stroke, place)
         # Shearing a full-width underline or a bold tail can move it into a

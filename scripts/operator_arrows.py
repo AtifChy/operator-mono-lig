@@ -64,20 +64,55 @@ def draw(pen, text, width, axis, stroke):
             bar(start + (offset if prefix.startswith("<") else 0),
                 end - (offset if suffix.endswith(">") else 0), y)
     elif "~" in shaft:
-        # Use the same winding as the heads where the contours overlap.
-        step = (end - start) / len(shaft)
-        for i, char in enumerate(shaft):
-            a, b = start + step * i, start + step * (i + 1)
-            if char == "-":
-                bar(a, b, axis)
-                continue
-            amplitude = width * .46
-            pen.moveTo((a, axis + half))
-            pen.curveTo((a + step * .35, axis + half + amplitude),
-                        (b - step * .35, axis + half - amplitude), (b, axis + half))
-            pen.lineTo((b, axis - half))
-            pen.curveTo((b - step * .35, axis - half - amplitude),
-                        (a + step * .35, axis - half + amplitude), (a, axis - half))
-            pen.closePath()
+        # Fit whole lobes between joins. Single-headed arrows have a
+        # trough at each end, so the two directions mirror one another.
+        heads = len(prefix) + len(suffix)
+        # Leave daylight inside each chevron. Overlapping contours otherwise
+        # knock out the tip under even-odd rasterization in Chromium.
+        clearance = .22 * width + .85 * stroke
+        if prefix:
+            start += clearance
+        if suffix:
+            end -= clearance
+        lobes = 2 * shaft.count("~") + heads
+        amplitude = width * .125
+        if heads == 1 or shaft == "-~":
+            amplitude = -amplitude
+        mid = (start + end) / 2
+        a = mid if shaft.startswith("-") else start
+        b = mid if shaft.endswith("-") else end
+        quarter = (b - a) / (2 * lobes)
+
+        # Cubic Hermite interpolation of sin at quarter periods. The
+        # control offset at a zero crossing is amplitude * (pi/2) / 3.
+        knots = []
+        for i in range(2 * lobes + 1):
+            peak = amplitude if i % 4 < 2 else -amplitude
+            rise = 0 if i % 2 else peak * .5235987756
+            if (i == 0 and (prefix or a != start)) or (
+                    i == 2 * lobes and (suffix or b != end)):
+                rise = 0
+            knots.append((a + i * quarter, peak if i % 2 else 0, rise))
+
+        def edge(y, direction):
+            points = knots[::direction]
+            dx = direction * quarter / 3
+            for (x0, y0, r0), (x1, y1, r1) in zip(points, points[1:]):
+                pen.curveTo((x0 + dx, y + y0 + direction * r0),
+                            (x1 - dx, y + y1 - direction * r1), (x1, y + y1))
+
+        # Trace the bar and wave together to avoid seams at the joins.
+        top, bottom = axis + half, axis - half
+        pen.moveTo((start, top))
+        if a != start:
+            pen.lineTo((a, top))
+        edge(top, 1)
+        if b != end:
+            pen.lineTo((end, top))
+        pen.lineTo((end, bottom))
+        if b != end:
+            pen.lineTo((b, bottom))
+        edge(bottom, -1)
+        pen.closePath()
     else:
         bar(start, end, axis)
