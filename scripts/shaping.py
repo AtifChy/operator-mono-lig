@@ -41,6 +41,10 @@ def shape(font, text: str, enabled: bool):
 
 
 def run_cases():
+    for length in (5, 6, 25, 128, 1024):
+        yield "#" * length, (["numbersign.run.start"] +
+                             ["numbersign.run.middle"] * (length - 2) +
+                             ["numbersign.run.end"])
     for char, stem, minimum in (("-", "hyphen", 3), ("=", "equal", 4)):
         for left, right in (("", ""), ("<", ""), ("", ">"), ("<", ">")):
             # Existing arrow drawings cover shafts through four characters.

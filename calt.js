@@ -62,6 +62,14 @@ const gencalt = (ligatures, { hex = false } = {}) => {
       rules.set(`${stem}_run`, runRule(stem))
     }
   }
+  if (['start', 'middle', 'end'].every(part => available.has(`numbersign.run.${part}`))) {
+    // The existing two-, three- and four-cell drawings take precedence.
+    rules.set('numbersign_run', `lookup numbersign_run {
+  sub [numbersign.run.start numbersign.run.middle] numbersign' numbersign by numbersign.run.middle;
+  sub [numbersign.run.start numbersign.run.middle] numbersign' by numbersign.run.end;
+  sub numbersign' numbersign numbersign numbersign numbersign by numbersign.run.start;
+} numbersign_run;`)
+  }
   return `feature calt {\n\n${[...rules.values()].join('\n\n')}\n\n} calt;\n`
 }
 

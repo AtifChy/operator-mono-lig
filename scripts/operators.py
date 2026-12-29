@@ -72,11 +72,6 @@ def draw_group(pen, text, width, axis, stroke, place):
             x = center + (i - (len(text) - 1) / 2) * step
             place(char, x, None if char == "." else axis, step * .88, width * 1.2)
         return
-    if text in ("##", "###", "####"):
-        for i in range(len(text)):
-            x = center + (i - (len(text) - 1) / 2) * width * .83
-            place("#", x, axis, width * .87, width * 1.26)
-        return
     # Group the remaining paired forms according to their actual ink bounds.
     # Retain baseline punctuation and align brackets by optical center.
     widths = {".": .28, ":": .31, "!": .37, "|": .27, "_": .74}
@@ -113,7 +108,35 @@ class Face:
             self.cache[char] = recording, bounds.bounds
         return self.cache[char]
 
+    def hashes(self, name, count, part=None):
+        # Use the same slanted stems and horizontal rails for the short
+        # drawings and repeating segments. Keep the joins on the cell edges.
+        pen = T2CharStringPen(None, None)
+        w = self.width
+        left = -(count - 1) * w
+        x0 = left + (round(.07 * w) if part in (None, "start") else -25)
+        x1 = w - (round(.07 * w) if part in (None, "end") else -25)
+        edges = []
+        for sign in (-1, 1):
+            y = round(self.axis + sign * w * .19 - self.stroke / 2)
+            edges.extend((y, y + self.stroke))
+            polygon(pen, (x0, y), (x0, y + self.stroke),
+                    (x1, y + self.stroke), (x1, y))
+        half = self.stroke * .43
+        height = w * .55
+        shift = height * (.1 + self.slant)
+        for cell in range(count):
+            for fraction in (.30, .70):
+                x = left + (cell + fraction) * w
+                polygon(pen, (x - shift - half, self.axis - height),
+                        (x + shift - half, self.axis + height),
+                        (x + shift + half, self.axis + height),
+                        (x - shift + half, self.axis - height))
+        return glyph_xml(name, w, pen, horizontal_edges=edges)
+
     def draw(self, name, text):
+        if set(text) == {"#"}:
+            return self.hashes(name, len(text))
         drawing = RecordingPen()
         dx = -(len(text) - 1) * self.width - self.slant * self.axis
         pen = TransformPen(drawing, (1, 0, self.slant, 1, dx, 0))
@@ -150,6 +173,9 @@ class Face:
 def generate(font):
     face = Face(font)
     output = {}
+    for part in ("start", "middle", "end"):
+        name = "numbersign.run." + part
+        output[name] = face.hashes(name, 1, part)
     for text in REGISTRY.read_text().split():
         parts = [UV2AGL[ord(c)] for c in text]
         name = "_".join(parts) + ".liga"

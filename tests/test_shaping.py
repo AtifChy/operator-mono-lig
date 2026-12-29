@@ -45,6 +45,8 @@ def build_font(path, cases, omit_target=None, glyphs=None):
                      for p in target.removesuffix(".liga").split("_")[:-1]})
     names += sorted(targets)
     segments = sorted(p.stem for p in glyphs.glob("*.run.*.xml")) if glyphs else []
+    if glyphs:
+        segments += ["numbersign.run." + part for part in ("start", "middle", "end")]
     names += segments
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(names)
@@ -54,6 +56,7 @@ def build_font(path, cases, omit_target=None, glyphs=None):
     metrics = {name: (600, 0) for name in names}
     if glyphs:
         generated = {name for name, _ in generated_sequences()}
+        generated.update(name for name in segments if name.startswith("numbersign.run."))
         generated.update(part + ".spacer" for name, _ in generated_sequences()
                          for part in name.split("_")[:-1])
         cell = int(ET.parse(glyphs / "equal_equal.liga.xml").getroot().attrib["width"])

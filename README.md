@@ -24,7 +24,8 @@ to check coverage against the 154-string Fira Code 6.2 sample.
 
 All 18 faces support continuous dividers and arrows with either or both
 heads. Type three or more hyphens or four or more equals signs for a plain
-divider. Short operators such as `--`, `==` and `===` keep their own designs.
+divider. Two or more `#` characters form a continuous hash divider of any
+length. Short operators such as `--`, `==` and `===` keep their own designs.
 
 ```text
 ------------------------   =====================
