@@ -323,8 +323,11 @@ class Face:
             operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke)
         else:
             draw_group(pen, text, self.width, self.axis, self.stroke, place)
-        if "#" in text or text in ("+++", "=/=", "/==", "[|", "|]"):
+        wave_arrow = "~" in text and ("<" in text or ">" in text)
+        if wave_arrow or "#" in text or text in ("+++", "=/=", "/==", "[|", "|]"):
             drawing = merged(drawing)
+        if wave_arrow and sum(op == "moveTo" for op, _ in drawing.value) != 1:
+            raise ValueError(f"Expected a single connected outline for {text}")
         # Shearing a full-width underline or a bold tail can move it into a
         # neighboring cell. Fit just the overhang, leaving the advance fixed.
         bounds = BoundsPen(None)

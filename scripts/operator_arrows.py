@@ -67,20 +67,16 @@ def draw(pen, text, width, axis, stroke):
         # Fit whole lobes between joins. Single-headed arrows have a
         # trough at each end, so the two directions mirror one another.
         heads = len(prefix) + len(suffix)
-        # Leave daylight inside each chevron. Overlapping contours otherwise
-        # knock out the tip under even-odd rasterization in Chromium.
-        clearance = .22 * width + .85 * stroke
-        if prefix:
-            start += clearance
-        if suffix:
-            end -= clearance
+        # Flatten the wave just before each head and extend the neck
+        # through the inner corner. The exporter unions the outlines.
+        neck = .14 * width + 1.25 * stroke
         lobes = 2 * shaft.count("~") + heads
         amplitude = width * .125
         if heads == 1 or shaft == "-~":
             amplitude = -amplitude
         mid = (start + end) / 2
-        a = mid if shaft.startswith("-") else start
-        b = mid if shaft.endswith("-") else end
+        a = mid if shaft.startswith("-") else start + (neck if prefix else 0)
+        b = mid if shaft.endswith("-") else end - (neck if suffix else 0)
         quarter = (b - a) / (2 * lobes)
 
         # Cubic Hermite interpolation of sin at quarter periods. The
