@@ -49,7 +49,7 @@ def main():
         cases = sorted(text for _, text in sequences(Path("ligature"), path.stem))
         if args.angles:
             proofs.append((path, ["<>  <$  <$>  $>  <+>  <*>  <|>  <||  ||>",
-                                  "~>  ~~>  <~  <~~  <~>  <<<  >>>  :<:  <:>"]))
+                                  "~>  ~~>  <~  <~~  <~>  ~@  <<<  >>>  :<:  <:>"]))
         elif cases:
             rows = ["  ".join(cases[i:i + 12]) for i in range(0, len(cases), 12)]
             rows.append("0xF   0xff   0x1234   0xG")

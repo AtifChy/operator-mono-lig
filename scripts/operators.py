@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pathops
 from fontTools.agl import UV2AGL
+from fontTools.misc.bezierTools import splitCubic
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -150,42 +151,53 @@ def brace_pipe(pen, text, width, axis, stroke):
     pen.closePath()
 
 
-def wave_at(pen, width, axis, stroke):
-    """Continue the tilde over the bowl and curl back into its right stem."""
-    p = TransformPen(pen, (width, 0, 0, width, 0, axis))
-    t = .91 * stroke / width
-    h = t / 2
-    p.moveTo((.07, -.04 + h))
-    p.curveTo((.28, .36 + h), (.37, -.04 + h), (.54, -.04 + h))
-    p.curveTo((.79 - h, -.04 + h), (.65 - h, .69 + h), (1.34, .69 + h))
-    p.curveTo((1.76 + h, .69 + h), (1.84 + h, .43), (1.84 + h, -.08))
-    p.curveTo((1.84 + h, -.53), (1.82 + h, -.66 - h), (1.63, -.66 - h))
-    p.curveTo((1.52, -.66 - h), (1.44, -.59 - h), (1.41, -.49))
-    p.curveTo((1.35, -.58), (1.28, -.6 - h), (1.17, -.6 - h))
-    p.curveTo((.95 - h, -.6 - h), (.93 - h, -.35), (.93 - h, -.17))
-    p.curveTo((.93 - h, .18), (1.04, .27 + h), (1.24, .27 + h))
-    p.curveTo((1.32, .27 + h), (1.39 + h, .25 + h), (1.43 + h, .22 + h))
-    p.lineTo((1.43 + h, -.36))
-    p.curveTo((1.43 + h, -.55), (1.51 + h, -.66 + h), (1.63, -.66 + h))
-    p.curveTo((1.79 - h, -.66 + h), (1.84 - h, -.53), (1.84 - h, -.08))
-    p.curveTo((1.84 - h, .43), (1.76 - h, .69 - h), (1.34, .69 - h))
-    p.curveTo((.65 + h, .69 - h), (.79 + h, -.04 - h), (.54, -.04 - h))
-    p.curveTo((.37, -.04 - h), (.28, .36 - h), (.07, -.04 - h))
+def wave_at(pen, face):
+    """Continue the tilde into the native @ arch, omitting its lower sweep."""
+    wave = face.component("~")[0].value
+    at = face.component("@")[0].value
+    w = face.width
+    # Move the two originals closer without scaling either outline.
+    inset = round(.055 * w)
+    advance = w - 2 * inset
+    p = TransformPen(pen, (1, 0, 0, 1, face.slant * face.axis + inset, 0))
+    right = TransformPen(p, (1, 0, 0, 1, advance, 0))
+    # Find the descending outer arc by geometry; the italic has more nodes.
+    i = next(i for i, (op, args) in enumerate(at) if op == "curveTo"
+             and at[i-1][1][-1][1] > face.axis > args[-1][1]
+             and args[-1][0] < .25 * w)
+    arc = (at[i-1][1][-1], *at[i][1])
+    upper, _ = splitCubic(*arc, face.axis + .35*w, True)
+    # Skip the tail and enter the ascending inside edge above the waist.
+    _, inside = splitCubic(at[2][1][-1], *at[3][1], face.axis + .24*w, True)
+    right.moveTo(inside[0])
+    right.curveTo(*inside[1:])
+    for op, args in at[4:i]:
+        getattr(right, op)(*args)
+    right.curveTo(*upper[1:])
+    # Only replace the rising end of ~. Follow the tangent of the @ arc
+    # into the original trough and keep the native angled cut at the left.
+    x, y = upper[-1]
+    scale = .24*w / (upper[-2][1] - y)
+    high = wave[3][1][-1]
+    low = wave[0][1][-1]
+    p.curveTo((advance+x+(x-upper[-2][0])*scale, y-.24*w),
+              (high[0]+.13*w, high[1]), high)
+    for op, args in wave[4:-1]:
+        getattr(p, op)(*args)
+    x, y = inside[0]
+    scale = .22*w / (inside[1][1] - y)
+    p.curveTo((low[0]+.24*w, low[1]),
+              (advance+x+(x-inside[1][0])*scale, y-.22*w), (advance+x, y))
     p.closePath()
-    p.moveTo((1.43 - h, .17 - h))
-    p.curveTo((1.26, .25 - h), (.93 + h, .27 - h), (.93 + h, -.17))
-    p.curveTo((.93 + h, -.38), (.99 + h, -.6 + h), (1.17, -.6 + h))
-    p.curveTo((1.32, -.6 + h), (1.43 - h, -.39), (1.43 - h, -.27))
-    p.closePath()
+    counter = next(j for j in range(i+1, len(at)) if at[j][0] == "moveTo")
+    for op, args in at[counter:]:
+        getattr(right, op)(*args)
 
 
 def draw_group(pen, text, width, axis, stroke, place):
     """Optically group punctuation, centering operators on the math axis."""
     length = len(text) * width
     center = length / 2
-    if text == "~@":
-        wave_at(pen, width, axis, stroke)
-        return
     if text == "___":
         place("_", center, -width * .2, length, stroke, stretch=True)
         return
@@ -349,7 +361,9 @@ class Face:
             y = 0 if center_y is None else center_y - sy * (y0 + y1) / 2
             outline.replay(TransformPen(pen, (sx, 0, 0, sy, x, y)))
 
-        if text in operator_arrows.SEQUENCES:
+        if text == "~@":
+            wave_at(pen, self)
+        elif text in operator_arrows.SEQUENCES:
             operator_arrows.draw(pen, text, self.width, self.axis, self.stroke, self.component)
         elif text in operator_brackets.SEQUENCES:
             operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke, self.component)

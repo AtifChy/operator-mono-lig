@@ -23,6 +23,23 @@ def test_native_brackets(path):
         def contours(text):
             return sum(op == "moveTo" for op, _ in outline(text))
 
+        # The tilde replaces the lower sweep, preserving the native counter.
+        original, joined = outline("@"), outline("~@")
+        assert contours("~@") == contours("@")
+        assert original[0] not in joined
+        assert original[1] not in joined
+        counter = next(i for i, (op, _) in enumerate(original) if i and op == "moveTo")
+        # Italic overhangs may shift the entire drawing inside its cells.
+        offset = joined[-len(original[counter:])][1][0][0] - original[counter][1][0][0]
+        def shifted(ops, dx):
+            return [(op, tuple((x+dx, y) for x, y in pts)) for op, pts in ops]
+        assert joined[-len(original[counter:]):] == shifted(original[counter:], offset)
+        tilde = outline("~")
+        # Recover translation from the left terminal, independently of @.
+        cut = next(args[0] for op, args in joined if op == "lineTo" and args[0][0] < 0)
+        for segment in shifted(tilde[4:-1], cut[0] - tilde[6][1][0][0]):
+            assert segment in joined
+
         for text in ("<$", "$>", "<$>"):
             # Chevrons extend the dollar's outer contour. Its counters vary
             # by weight and must survive the splice unchanged.
