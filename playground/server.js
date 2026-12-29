@@ -37,6 +37,7 @@ function manifest() {
 }
 
 const samples = new Set(fs.readFileSync(path.join(root, 'definitions/fira-code-6.2.txt'), 'utf8').trim().split(/\s+/))
+for (const s of fs.readFileSync(path.join(root, 'definitions/operators.txt'), 'utf8').trim().split(/\s+/)) samples.add(s)
 for (const s of ['+=', '-=', '*=', '"""', "'''", '---', '-------->', '<========>', '########']) samples.add(s)
 
 http.createServer((req, res) => {

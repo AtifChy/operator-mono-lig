@@ -210,10 +210,14 @@ def draw_group(pen, text, width, axis, stroke, place):
             x = center + (i - (len(text) - 1) / 2) * width * .57
             place("/", x, axis, width, width * 1.56)
         return
-    if text in ("/*", "*/"):
-        side = 1 if text == "/*" else -1
-        place("/", center - side * width * .34, axis, width, width * 1.54)
-        place("*", center + side * width * .34, axis, width * .66, width * .71)
+    if text in ("/*", "*/", "/*/"):
+        # Give the star its own cell and keep both slashes identical in /*/.
+        for i, char in enumerate(text):
+            x = (i + .5) * width
+            if char == "*":
+                place(char, x, axis + width * .12, width * .92, width * .91)
+            else:
+                place(char, x, axis, width, width * 1.62)
         return
     if text == "+++":
         rail(pen, width * .12, length - width * .12, axis, stroke)
