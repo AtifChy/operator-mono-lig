@@ -101,8 +101,10 @@ Which font weight of Operator Mono do you use? Also note difference between Scre
 
 Once all the prerequisites have been installed, clone this repo or download latest release from [Releases](https://github.com/kiliman/operator-mono-lig/releases) and unzip.
 
-Place your licensed OpenType files in `fonts/`. For each missing file the
-build also checks `original/`. Intermediate TTX files go in `build/` and
+Place your licensed OpenType files in `fonts/` or one level below it, for
+example `fonts/Operator Mono/` and `fonts/Operator Mono SSm/`. The build
+checks `fonts/` first, then its subfolders, then `original/`.
+Intermediate TTX files go in `build/` and
 source files are left untouched. Use filenames without spaces, for example:
 
 - OperatorMonoSSm-Book.otf

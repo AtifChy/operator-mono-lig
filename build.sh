@@ -8,8 +8,9 @@ build_font() {
     flags="$2"
     otf=${lig/Lig-/-}
 
-    source="./fonts/$otf.otf"
-    if [ ! -f "$source" ]; then source="./original/$otf.otf"; fi
+    for source in "./fonts/$otf.otf" ./fonts/*/"$otf.otf" "./original/$otf.otf"; do
+        if [ -f "$source" ]; then break; fi
+    done
     if [ ! -f "$source" ] || [ ! -d "./ligature/$lig/glyphs" ]; then return 0; fi
 
     echo Building "$1"

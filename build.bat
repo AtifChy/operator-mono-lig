@@ -29,6 +29,7 @@ set otf=%lig:Lig-=-%
 
 if not exist .\ligature\%lig%\glyphs\* exit /b 0
 set "source=.\fonts\%otf%.otf"
+for /d %%d in (.\fonts\*) do if not exist "%source%" if exist "%%d\%otf%.otf" set "source=%%d\%otf%.otf"
 if not exist "%source%" set "source=.\original\%otf%.otf"
 if not exist "%source%" exit /b 0
 
