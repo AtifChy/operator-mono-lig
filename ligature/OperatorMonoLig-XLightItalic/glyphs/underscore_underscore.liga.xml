@@ -1,0 +1,12 @@
+<Glyph name="underscore_underscore.liga" lsb="-544" width="550">
+    <CharString>
+        -537 -57 rmoveto
+        -7 -36 rlineto
+        1100 0 rlineto
+        7 36 rlineto
+        -1100 0 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

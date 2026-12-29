@@ -1,0 +1,31 @@
+<Glyph name="less_equal_equal_greater.liga" lsb="-1565" width="550">
+    <CharString>
+        106 -21 rmoveto
+        365 245 rlineto
+        16 89 rlineto
+        -274 285 rlineto
+        -73 -72 rlineto
+        80 -80 rlineto
+        -1463 0 rlineto
+        103 68 rlineto
+        -44 84 rlineto
+        -365 -245 rlineto
+        -16 -90 rlineto
+        274 -284 rlineto
+        73 71 rlineto
+        -91 91 rlineto
+        1489 0 rlineto
+        -118 -79 rlineto
+        -1441 294 rmoveto
+        1689 0 rlineto
+        73 -73 rlineto
+        -2 -10 rlineto
+        -62 -42 rlineto
+        -1719 0 rlineto
+        -62 62 rlineto
+        3 11 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

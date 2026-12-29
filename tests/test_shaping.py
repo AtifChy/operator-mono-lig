@@ -12,6 +12,16 @@ from scripts.shaping import check_font, sequences
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_standard_weights_share_default_sequences():
+    root = ROOT / "ligature"
+    reference = sequences(root, "OperatorMonoLig-Book")
+    assert reference
+    for weight in ("XLight", "Light", "Book", "Medium", "Bold"):
+        for suffix in ("", "Italic"):
+            face = "OperatorMonoLig-" + weight + suffix
+            assert sequences(root, face) == reference, face
+
+
 def build_font(path, cases, omit_target=None, glyphs=None):
     components = {name for target, _ in cases for name in target.removesuffix(".liga").split("_")}
     targets = {name for name, _ in cases if name != omit_target}

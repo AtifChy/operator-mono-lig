@@ -1,0 +1,77 @@
+<Glyph name="w_w_w.liga" lsb="-816" width="550">
+    <CharString>
+        -564 7 rmoveto
+        29 0 rlineto
+        143 278 rlineto
+        13 -2 rlineto
+        37 -276 rlineto
+        31 0 rlineto
+        148 271 rlineto
+        13 -2 rlineto
+        9 -78 11 -90 14 -101 rrcurveto
+        30 0 rlineto
+        64 123 rlineto
+        81 155 rlineto
+        13 -2 rlineto
+        18 -142 rlineto
+        17 -134 rlineto
+        31 0 rlineto
+        35 73 48 95 61 116 rrcurveto
+        13 -2 rlineto
+        22 -151 rlineto
+        20 -131 rlineto
+        46 0 rlineto
+        58 153 49 153 39 154 rrcurveto
+        -51 0 rlineto
+        -38 -154 -34 -129 -30 -104 rrcurveto
+        -2 -5 rlineto
+        -17 0 rlineto
+        -1 6 rlineto
+        -5 37 -7 55 -8 73 rrcurveto
+        -6 56 -5 42 -4 29 rrcurveto
+        -30 0 rlineto
+        -28 -56 -42 -84 -54 -111 rrcurveto
+        -8 -19 -7 -14 -5 -9 rrcurveto
+        -2 -4 rlineto
+        -13 0 rlineto
+        -1 6 rlineto
+        -3 28 -4 40 -7 55 rrcurveto
+        -8 71 -6 54 -3 38 rrcurveto
+        -31 0 rlineto
+        -65 -129 rlineto
+        -84 -163 rlineto
+        -12 0 rlineto
+        -1 6 rlineto
+        -6 47 -8 70 -9 94 rrcurveto
+        -3 30 -3 23 -1 16 rrcurveto
+        -31 0 rlineto
+        -74 -141 rlineto
+        -75 -145 rlineto
+        -13 0 rlineto
+        -19 153 rlineto
+        -17 139 rlineto
+        -30 0 rlineto
+        -77 -153 rlineto
+        -69 -139 rlineto
+        -11 0 rlineto
+        -1 6 rlineto
+        -18 139 -12 97 -6 55 rrcurveto
+        -32 0 rlineto
+        -78 -161 rlineto
+        -67 -136 rlineto
+        -15 0 rlineto
+        1 8 rlineto
+        9 86 15 128 22 169 rrcurveto
+        -47 0 rlineto
+        -19 -119 -16 -153 -13 -188 rrcurveto
+        53 0 rlineto
+        69 134 rlineto
+        76 148 rlineto
+        13 -2 rlineto
+        21 -143 rlineto
+        20 -137 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

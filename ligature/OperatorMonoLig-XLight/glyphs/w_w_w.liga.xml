@@ -1,0 +1,83 @@
+<Glyph name="w_w_w.liga" lsb="-1020" width="550">
+    <CharString>
+        -685 7 rmoveto
+        30 0 rlineto
+        10 34 16 49 20 65 rrcurveto
+        22 67 16 51 10 34 rrcurveto
+        13 1 rlineto
+        61 -153 rlineto
+        60 -148 rlineto
+        30 0 rlineto
+        11 32 16 47 22 62 rrcurveto
+        25 70 19 53 11 35 rrcurveto
+        14 0 rlineto
+        12 -36 20 -53 26 -72 rrcurveto
+        23 -60 17 -46 11 -32 rrcurveto
+        30 0 rlineto
+        11 29 16 41 22 55 rrcurveto
+        30 77 23 58 14 39 rrcurveto
+        14 0 rlineto
+        10 -34 17 -50 23 -68 rrcurveto
+        21 -64 16 -49 11 -34 rrcurveto
+        29 0 rlineto
+        113 321 rlineto
+        7 -18 rlineto
+        13 -34 20 -51 27 -68 rrcurveto
+        26 -66 20 -50 13 -34 rrcurveto
+        64 0 rlineto
+        11 59 9 67 8 75 rrcurveto
+        5 46 7 69 8 93 rrcurveto
+        2 21 1 17 1 13 rrcurveto
+        -60 0 rlineto
+        -27 -392 rlineto
+        -15 0 rlineto
+        -2 5 rlineto
+        -9 25 -15 38 -20 50 rrcurveto
+        -32 81 -23 61 -15 43 rrcurveto
+        -40 0 rlineto
+        -8 -25 -12 -36 -16 -48 rrcurveto
+        -28 -84 -21 -63 -14 -41 rrcurveto
+        -2 -5 rlineto
+        -13 0 rlineto
+        -48 152 rlineto
+        -45 143 rlineto
+        -39 0 rlineto
+        -54 -143 rlineto
+        -58 -152 rlineto
+        -12 0 rlineto
+        -46 130 rlineto
+        -58 165 rlineto
+        -39 0 rlineto
+        -12 -33 -17 -47 -21 -63 rrcurveto
+        -22 -65 -17 -50 -12 -32 rrcurveto
+        -2 -5 rlineto
+        -12 0 rlineto
+        -59 152 rlineto
+        -55 143 rlineto
+        -39 0 rlineto
+        -12 -38 -18 -57 -23 -74 rrcurveto
+        -16 -54 -13 -40 -8 -27 rrcurveto
+        -2 -5 rlineto
+        -13 0 rlineto
+        -2 5 rlineto
+        -38 106 -34 99 -31 92 rrcurveto
+        -39 0 rlineto
+        -31 -105 -30 -99 -30 -93 rrcurveto
+        -2 -5 rlineto
+        -16 0 rlineto
+        -1 6 rlineto
+        -1 17 -3 26 -3 34 rrcurveto
+        -11 135 -8 103 -5 70 rrcurveto
+        -63 0 rlineto
+        9 -130 18 -153 27 -177 rrcurveto
+        62 0 rlineto
+        47 149 rlineto
+        49 154 rlineto
+        14 0 rlineto
+        12 -34 18 -51 25 -69 rrcurveto
+        24 -65 18 -50 12 -34 rrcurveto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

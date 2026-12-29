@@ -1,0 +1,43 @@
+<Glyph name="quotedbl_quotedbl_quotedbl.liga" lsb="-883" width="550">
+    <CharString>
+        -333 617 rmoveto
+        -3 27 rlineto
+        -67 0 rlineto
+        5 -271 rlineto
+        29 0 rlineto
+        36 244 rlineto
+        -480 0 rmoveto
+        -3 27 rlineto
+        -67 0 rlineto
+        6 -271 rlineto
+        28 0 rlineto
+        36 244 rlineto
+        959 0 rmoveto
+        -2 27 rlineto
+        -67 0 rlineto
+        5 -271 rlineto
+        28 0 rlineto
+        36 244 rlineto
+        208 0 rmoveto
+        -2 27 rlineto
+        -66 0 rlineto
+        4 -271 rlineto
+        28 0 rlineto
+        36 244 rlineto
+        -959 0 rmoveto
+        -2 27 rlineto
+        -66 0 rlineto
+        4 -271 rlineto
+        28 0 rlineto
+        36 244 rlineto
+        479 0 rmoveto
+        -2 27 rlineto
+        -66 0 rlineto
+        5 -271 rlineto
+        27 0 rlineto
+        36 244 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

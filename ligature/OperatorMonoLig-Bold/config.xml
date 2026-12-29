@@ -1,0 +1,7 @@
+<ttFont>
+    <head><macStyle value="00000000 00000001"/></head>
+    <OS_2>
+        <fsSelection value="00000000 00100000"/>
+        <usWeightClass value="700"/>
+    </OS_2>
+</ttFont>

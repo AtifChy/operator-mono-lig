@@ -1,0 +1,27 @@
+<Glyph name="plus_plus.liga" lsb="-426" width="550">
+    <CharString>
+        427 246 rmoveto
+        18 90 rlineto
+        -167 0 rlineto
+        34 174 rlineto
+        -97 0 rlineto
+        -34 -174 rlineto
+        -324 0 rlineto
+        33 174 rlineto
+        -97 0 rlineto
+        -33 -174 rlineto
+        -167 0 rlineto
+        -19 -90 rlineto
+        168 0 rlineto
+        -34 -175 rlineto
+        97 0 rlineto
+        34 175 rlineto
+        325 0 rlineto
+        -35 -175 rlineto
+        97 0 rlineto
+        34 175 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

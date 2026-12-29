@@ -1,0 +1,23 @@
+<Glyph name="colon_colon.liga" lsb="-266" width="550">
+    <CharString>
+        264 304 rmoveto
+        3 162 rlineto
+        -183 0 rlineto
+        -2 -162 rlineto
+        174 -304 rmoveto
+        6 161 rlineto
+        -183 0 rlineto
+        -6 -161 rlineto
+        -148 304 rmoveto
+        3 162 rlineto
+        -182 0 rlineto
+        -3 -162 rlineto
+        174 -304 rmoveto
+        6 161 rlineto
+        -183 0 rlineto
+        -6 -161 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

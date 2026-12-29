@@ -1,0 +1,31 @@
+<Glyph name="exclam_exclam.liga" lsb="-297" width="550">
+    <CharString>
+        -198 230 rmoveto
+        10 41 20 80 29 117 rrcurveto
+        23 88 16 61 8 36 rrcurveto
+        -66 0 rlineto
+        -5 -31 -9 -56 -11 -78 rrcurveto
+        -18 -126 -14 -86 -9 -46 rrcurveto
+        26 0 rlineto
+        409 0 rmoveto
+        10 41 20 80 29 117 rrcurveto
+        23 88 16 61 8 36 rrcurveto
+        -65 0 rlineto
+        -6 -35 -10 -61 -13 -88 rrcurveto
+        -17 -117 -13 -79 -8 -43 rrcurveto
+        26 0 rlineto
+        -432 -223 rmoveto
+        17 83 rlineto
+        -76 0 rlineto
+        -17 -83 rlineto
+        76 0 rlineto
+        409 0 rmoveto
+        17 83 rlineto
+        -76 0 rlineto
+        -17 -83 rlineto
+        76 0 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

@@ -10,7 +10,7 @@ those found in the popular [Fira Code](https://github.com/tonsky/FiraCode) font.
 These ligatures were custom created using [Glyphs](https://glyphsapp.com/).
 There are even italic versions of the ligatures.
 
-All 12 faces also include these fixed-length arrows:
+All 18 faces also include these fixed-length arrows:
 
 ```text
 --->  ---->  <---  <----  <-->  <--->  <---->
@@ -54,12 +54,22 @@ the following fonts. Thanks Mark, and thanks to all of you who have been patient
 - Operator Mono SSm Bold/Bold Italic
 - Operator Mono Light/Light Italic
 - Operator Mono Book/Book Italic
+- Operator Mono XLight/XLight Italic
+- Operator Mono Medium/Medium Italic
+- Operator Mono Bold/Bold Italic
 
-## 🙏 Help Wanted
+### Regenerating the additional standard weights
 
-As noted above, v2 does not include all weights for Operator Mono. In order to update the other fonts, all the ligatures need to be redone. Unfortunately I just don't have the time to do that at the moment. If you have a Mac and are interested in helping, please let me know. I will even purchase a license to Gylphs Mini for you.
+The standard family uses weights 200 (XLight), 300 (Light), 400 (Book),
+500 (Medium) and 700 (Bold). Windows links Book and Bold and their italics
+under `Operator Mono Lig`.
 
-You can reach me at kiliman@gmail.com.
+The normal build uses checked-in glyphs. To regenerate the six faces marked
+`generated` after changes to the Light or SSm designs, run
+`python scripts/weights.py` with FontTools and `skia-pathops==0.9.2`.
+Add `--check` to verify the files without changing them. XLight reduces
+Light's stroke widths by 14 units. Medium and Bold scale their corresponding
+SSm outlines to 550-unit cells. Generated outlines have no manual hinting.
 
 ## ☑️ Take the poll
 

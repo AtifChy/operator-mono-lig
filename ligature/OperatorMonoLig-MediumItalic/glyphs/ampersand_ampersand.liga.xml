@@ -1,0 +1,45 @@
+<Glyph name="ampersand_ampersand.liga" lsb="-429" width="550">
+    <CharString>
+        -240 411 rmoveto
+        -86 -70 -103 -106 0 -119 rrcurveto
+        0 -76 42 -49 79 0 rrcurveto
+        62 0 68 34 72 67 rrcurveto
+        44 -78 87 -33 85 4 rrcurveto
+        84 4 88 40 60 63 rrcurveto
+        27 -37 30 -37 33 -37 rrcurveto
+        88 64 rlineto
+        -40 45 -35 42 -29 41 rrcurveto
+        38 47 39 57 39 66 rrcurveto
+        -88 31 rlineto
+        -25 -50 -25 -42 -24 -36 rrcurveto
+        -28 51 -19 49 -10 48 rrcurveto
+        62 58 35 64 0 46 rrcurveto
+        0 39 -30 24 -42 0 rrcurveto
+        -62 0 -68 -74 0 -112 rrcurveto
+        0 -9 0 -9 1 -10 rrcurveto
+        -130 -105 -59 -101 0 -89 rrcurveto
+        0 -2 0 -8 0 -2 rrcurveto
+        -18 23 -18 23 -17 23 rrcurveto
+        38 47 39 57 39 66 rrcurveto
+        -87 31 rlineto
+        -26 -50 -25 -42 -23 -36 rrcurveto
+        -28 51 -20 49 -10 48 rrcurveto
+        62 58 35 64 0 46 rrcurveto
+        0 39 -30 24 -42 0 rrcurveto
+        -67 0 -44 -73 -13 -57 rrcurveto
+        -6 -28 -2 -29 3 -27 rrcurveto
+        90 -253 rmoveto
+        -49 -52 -44 -21 -32 0 rrcurveto
+        -32 0 -19 20 0 36 rrcurveto
+        0 51 36 62 67 65 rrcurveto
+        16 -51 25 -55 32 -55 rrcurveto
+        449 0 rmoveto
+        -49 -52 -45 -21 -33 0 rrcurveto
+        -30 0 -20 20 0 37 rrcurveto
+        0 51 37 61 67 65 rrcurveto
+        16 -51 25 -55 32 -55 rrcurveto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

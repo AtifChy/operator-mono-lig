@@ -1,0 +1,53 @@
+<Glyph name="question_question.liga" lsb="-426" width="550">
+    <CharString>
+        -298 231 rmoveto
+        28 -1 rlineto
+        4 29 15 28 24 27 rrcurveto
+        10 12 12 12 15 14 rrcurveto
+        9 7 14 12 18 15 rrcurveto
+        18 14 13 11 8 7 rrcurveto
+        13 12 11 10 8 10 rrcurveto
+        20 23 10 23 0 22 rrcurveto
+        0 40 -26 32 -51 24 rrcurveto
+        -62 29 -99 19 -136 9 rrcurveto
+        -4 -43 rlineto
+        119 -8 85 -15 54 -21 rrcurveto
+        47 -20 24 -26 0 -33 rrcurveto
+        0 -17 -8 -18 -17 -20 rrcurveto
+        -10 -11 -19 -17 -27 -23 rrcurveto
+        -18 -16 -14 -12 -9 -8 rrcurveto
+        -16 -15 -12 -13 -10 -13 rrcurveto
+        -24 -30 -14 -30 -3 -31 rrcurveto
+        420 0 rmoveto
+        28 -1 rlineto
+        4 29 15 28 24 27 rrcurveto
+        10 12 12 12 15 14 rrcurveto
+        9 7 14 12 18 15 rrcurveto
+        18 14 13 11 8 7 rrcurveto
+        13 12 11 10 8 10 rrcurveto
+        20 23 10 23 0 22 rrcurveto
+        0 40 -26 32 -51 24 rrcurveto
+        -62 29 -99 19 -136 9 rrcurveto
+        -4 -43 rlineto
+        119 -8 85 -15 54 -21 rrcurveto
+        47 -20 24 -26 0 -33 rrcurveto
+        0 -17 -8 -18 -17 -20 rrcurveto
+        -10 -11 -19 -17 -27 -23 rrcurveto
+        -18 -16 -14 -12 -9 -8 rrcurveto
+        -16 -15 -12 -13 -10 -13 rrcurveto
+        -24 -30 -14 -30 -3 -31 rrcurveto
+        44 -224 rmoveto
+        2 82 rlineto
+        -77 0 rlineto
+        -1 -82 rlineto
+        76 0 rlineto
+        -420 0 rmoveto
+        2 82 rlineto
+        -77 0 rlineto
+        -1 -82 rlineto
+        76 0 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

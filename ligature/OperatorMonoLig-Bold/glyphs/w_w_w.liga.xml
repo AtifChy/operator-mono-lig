@@ -1,0 +1,53 @@
+<Glyph name="w_w_w.liga" lsb="-1059" width="550">
+    <CharString>
+        -881 0 rmoveto
+        80 272 rlineto
+        97 -272 rlineto
+        64 0 rlineto
+        88 270 rlineto
+        102 -270 rlineto
+        72 0 rlineto
+        92 270 rlineto
+        96 -270 rlineto
+        66 0 rlineto
+        103 270 rlineto
+        91 -270 rlineto
+        67 0 rlineto
+        92 270 rlineto
+        101 -270 rlineto
+        117 0 rlineto
+        0 0 55 250 8 245 rrcurveto
+        -126 0 rlineto
+        2 -3 -8 -139 -9 -208 rrcurveto
+        -6 0 rlineto
+        -90 219 rlineto
+        -79 0 rlineto
+        -85 -220 rlineto
+        -4 0 rlineto
+        -79 229 rlineto
+        -78 0 rlineto
+        -95 -230 rlineto
+        -3 0 rlineto
+        -95 228 rlineto
+        -77 0 rlineto
+        -86 -226 rlineto
+        -4 0 rlineto
+        -99 230 rlineto
+        -76 0 rlineto
+        -78 -230 rlineto
+        -5 0 rlineto
+        -88 219 rlineto
+        -77 0 rlineto
+        -71 -219 rlineto
+        -5 0 rlineto
+        -3 126 -4 74 -6 150 rrcurveto
+        -135 0 rlineto
+        23 -313 39 -182 0 0 rrcurveto
+        1381 495 rmoveto
+        0 0 rlineto
+        0 0 0 0 0 0 rrcurveto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

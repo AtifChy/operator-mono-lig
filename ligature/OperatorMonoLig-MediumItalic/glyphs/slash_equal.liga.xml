@@ -1,0 +1,19 @@
+<Glyph name="slash_equal.liga" lsb="-550" width="550">
+    <CharString>
+        40 709 rmoveto
+        -590 -866 rlineto
+        94 -27 rlineto
+        221 325 rlineto
+        627 0 rlineto
+        19 90 rlineto
+        -584 0 rlineto
+        85 125 rlineto
+        523 0 rlineto
+        17 90 rlineto
+        -479 0 rlineto
+        155 228 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

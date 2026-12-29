@@ -21,6 +21,8 @@ def main():
     args = parser.parse_args()
     count = 0
     for target in sorted(ROOT.glob("OperatorMonoLig-*/glyphs")):
+        if (target.parent / "generated").exists():
+            continue
         style = target.parent.name.split("-")[1]
         source = ROOT / f"OperatorMonoSSmLig-{style}" / "glyphs"
         width, _ = read_outline(target / "equal_equal.liga.xml")

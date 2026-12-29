@@ -1,0 +1,23 @@
+<Glyph name="less_less.liga" lsb="-372" width="550">
+    <CharString>
+        373 598 rmoveto
+        -364 -245 rlineto
+        -16 -90 rlineto
+        274 -284 rlineto
+        73 71 rlineto
+        -244 243 rlineto
+        3 11 rlineto
+        319 210 rlineto
+        -410 84 rmoveto
+        -364 -245 rlineto
+        -16 -90 rlineto
+        273 -284 rlineto
+        73 71 rlineto
+        -243 243 rlineto
+        2 11 rlineto
+        320 210 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

@@ -1,0 +1,19 @@
+<Glyph name="less_bar.liga" lsb="-304" width="550">
+    <CharString>
+        -304 266 rmoveto
+        521 -440 rlineto
+        46 0 rlineto
+        0 936 rlineto
+        -47 4 rlineto
+        -520 -452 rlineto
+        0 -48 rlineto
+        43 31 rmoveto
+        2 2 rlineto
+        480 415 rlineto
+        0 -838 rlineto
+        -482 407 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

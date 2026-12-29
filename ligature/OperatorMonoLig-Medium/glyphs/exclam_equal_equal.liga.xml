@@ -1,0 +1,35 @@
+<Glyph name="exclam_equal_equal.liga" lsb="-1023" width="550">
+    <CharString>
+        -95 723 rmoveto
+        -86 -169 rlineto
+        -842 0 rlineto
+        0 -91 rlineto
+        795 0 rlineto
+        -62 -123 rlineto
+        -733 0 rlineto
+        0 -92 rlineto
+        686 0 rlineto
+        -63 -123 rlineto
+        -623 0 rlineto
+        0 -92 rlineto
+        576 0 rlineto
+        -95 -186 rlineto
+        93 -42 rlineto
+        117 228 rlineto
+        805 0 rlineto
+        0 92 rlineto
+        -758 0 rlineto
+        62 123 rlineto
+        696 0 rlineto
+        0 92 rlineto
+        -649 0 rlineto
+        63 123 rlineto
+        586 0 rlineto
+        0 91 rlineto
+        -539 0 rlineto
+        63 125 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

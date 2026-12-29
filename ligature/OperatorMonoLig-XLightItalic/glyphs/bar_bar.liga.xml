@@ -1,0 +1,17 @@
+<Glyph name="bar_bar.liga" lsb="-304" width="550">
+    <CharString>
+        -304 -173 rmoveto
+        41 0 rlineto
+        169 869 rlineto
+        -41 -2 rlineto
+        -169 -867 rlineto
+        385 0 rmoveto
+        41 0 rlineto
+        169 869 rlineto
+        -41 -2 rlineto
+        -169 -867 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

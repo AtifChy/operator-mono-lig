@@ -1,0 +1,17 @@
+<Glyph name="bar_greater.liga" lsb="-331" width="550">
+    <CharString>
+        361 334 rmoveto
+        -421 359 rlineto
+        -100 8 rlineto
+        -171 -880 rlineto
+        102 0 rlineto
+        572 422 rlineto
+        -547 -286 rmoveto
+        119 611 rlineto
+        338 -274 rlineto
+        -2 -11 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

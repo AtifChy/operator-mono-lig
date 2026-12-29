@@ -59,6 +59,8 @@ def main():
     args = parser.parse_args()
     count = 0
     for directory in sorted(ROOT.glob("*/glyphs")):
+        if (directory.parent / "generated").exists():
+            continue  # weights.py transforms complete sets, including these arrows.
         for source, target, cells, edges in recipes():
             path = directory / (target + ".xml")
             xml = extend(directory / (source + ".xml"), target, cells, edges)

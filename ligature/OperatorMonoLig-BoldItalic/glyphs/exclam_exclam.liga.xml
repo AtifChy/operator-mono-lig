@@ -1,0 +1,23 @@
+<Glyph name="exclam_exclam.liga" lsb="-350" width="550">
+    <CharString>
+        259 251 rmoveto
+        123 412 rlineto
+        -176 0 rlineto
+        -39 -412 rlineto
+        74 -251 rmoveto
+        30 150 rlineto
+        -162 0 rlineto
+        -29 -150 rlineto
+        -252 251 rmoveto
+        124 412 rlineto
+        -176 0 rlineto
+        -39 -412 rlineto
+        74 -251 rmoveto
+        30 150 rlineto
+        -162 0 rlineto
+        -29 -150 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>

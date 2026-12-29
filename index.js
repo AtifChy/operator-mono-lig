@@ -210,7 +210,7 @@ const patchNames = (dom, ligatures, profile) => {
   const fontName = `${name}${profile.suffixWithLeadingHyphen}-${style}`;
   const familyNamePlat = `${names.familyName}${profile.suffixWithLeadingSpace}`;
   const familyName = `${familyNamePlat} ${familyStyle}`;
-  const fullName = `${familyName} ${fullNameStyle}`;
+  const fullName = `${familyName} ${fullNameStyle}`.trim();
   const uniqueId = `${names.foundry}: ${fullName}: ${names.version}`;
   // patch CFFFont
   const cffFont = xpath.select('/ttFont/CFF/CFFFont', dom, true);
@@ -229,8 +229,9 @@ const patchNames = (dom, ligatures, profile) => {
   updateName(PlatformId.mac, NameId.windowsFamilyName, familyNamePlat);
   updateName(PlatformId.mac, NameId.fontStyleName, names.fontStyle);
 
-  // windows family name includes style
-  updateName(PlatformId.win, NameId.familyName, familyName);
+  // Link the standard regular/bold quartet for legacy Windows font pickers.
+  const linked = name === 'OperatorMonoLig' && ['Book', 'Bold'].includes(familyStyle);
+  updateName(PlatformId.win, NameId.familyName, linked ? familyNamePlat : familyName);
   updateName(PlatformId.win, NameId.fontStyle, names.windowsFontStyle);
   updateName(PlatformId.win, NameId.uniqueId, uniqueId);
   updateName(PlatformId.win, NameId.fullName, fullName);
@@ -407,8 +408,9 @@ const setAttribute = (parent, path, name, value) => {
 };
 
 const copyConfigAttribute = (dom, configDom, path, name) => {
-  const value = xpath.select(path, configDom, true).getAttribute(name);
-  setAttribute(dom, path, name, value);
+  // Generated weights override only style flags; retain source CFF metrics.
+  const override = xpath.select(path, configDom, true);
+  if (override) setAttribute(dom, path, name, override.getAttribute(name));
 };
 
 const createElementWithAttributes = (tagName, attributes) => {

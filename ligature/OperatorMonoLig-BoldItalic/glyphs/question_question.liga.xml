@@ -1,0 +1,27 @@
+<Glyph name="question_question.liga" lsb="-389" width="550">
+    <CharString>
+        73 527 rmoveto
+        151 -16 76 -20 0 -54 rrcurveto
+        0 -44 -49 -34 -130 -68 rrcurveto
+        42 -71 rlineto
+        210 102 83 83 0 83 rrcurveto
+        0 95 -111 58 -240 23 rrcurveto
+        96 -664 rmoveto
+        29 148 rlineto
+        -160 0 rlineto
+        -29 -148 rlineto
+        -398 527 rmoveto
+        151 -16 76 -20 0 -54 rrcurveto
+        0 -44 -50 -34 -130 -68 rrcurveto
+        42 -71 rlineto
+        211 102 83 83 0 83 rrcurveto
+        0 95 -111 58 -241 23 rrcurveto
+        96 -664 rmoveto
+        29 148 rlineto
+        -159 0 rlineto
+        -29 -148 rlineto
+        endchar
+    </CharString>
+    <Subrs/>
+    <GlobalSubrs/>
+</Glyph>
