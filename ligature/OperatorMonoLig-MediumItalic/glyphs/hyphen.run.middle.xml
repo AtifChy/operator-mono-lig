@@ -1,9 +1,10 @@
-<Glyph name="hyphen.run.middle" lsb="-40" width="550">
+<Glyph name="hyphen.run.middle" lsb="-25" width="550">
     <CharString>
-        -40 245 rmoveto
-        630 0 rlineto
+        245 92 hstem
+        -25 245 rmoveto
+        600 0 rlineto
         0 92 rlineto
-        -630 0 rlineto
+        -600 0 rlineto
         endchar
     </CharString>
     <Subrs/>

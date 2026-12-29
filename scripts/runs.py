@@ -49,14 +49,14 @@ def segments(directory, stem):
         raise ValueError(f"{directory}: incompatible {stem} shafts")
     for part, pen in (("left", left), ("right", right)):
         name = f"{stem}.run.{part}"
-        yield name, glyph_xml(name, width, pen)
+        yield name, glyph_xml(name, width, pen, horizontal_edges=heights)
 
     # A small overhang on connecting edges avoids hairline gaps when the
     # renderer rounds consecutive glyph origins to different pixel columns.
     margin = round(width * .14)
-    for part, left, right in (("start", margin, width + 40),
-                              ("middle", -40, width + 40),
-                              ("end", -40, width - margin)):
+    for part, left, right in (("start", margin, width + 25),
+                              ("middle", -25, width + 25),
+                              ("end", -25, width - margin)):
         pen = T2CharStringPen(None, None)
         for bottom, top in zip(heights[::2], heights[1::2]):
             pen.moveTo((left, bottom))
@@ -65,7 +65,7 @@ def segments(directory, stem):
             pen.lineTo((left, top))
             pen.closePath()
         name = f"{stem}.run.{part}"
-        yield name, glyph_xml(name, width, pen)
+        yield name, glyph_xml(name, width, pen, horizontal_edges=heights)
 
 
 def main():

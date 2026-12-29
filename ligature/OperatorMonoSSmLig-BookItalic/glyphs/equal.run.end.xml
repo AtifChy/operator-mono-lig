@@ -1,13 +1,14 @@
-<Glyph name="equal.run.end" lsb="-40" width="625">
+<Glyph name="equal.run.end" lsb="-25" width="625">
     <CharString>
-        -40 168 rmoveto
-        577 0 rlineto
+        168 76 170 76 hstem
+        -25 168 rmoveto
+        562 0 rlineto
         0 76 rlineto
-        -577 0 rlineto
+        -562 0 rlineto
         0 170 rmoveto
-        577 0 rlineto
+        562 0 rlineto
         0 76 rlineto
-        -577 0 rlineto
+        -562 0 rlineto
         endchar
     </CharString>
     <Subrs/>

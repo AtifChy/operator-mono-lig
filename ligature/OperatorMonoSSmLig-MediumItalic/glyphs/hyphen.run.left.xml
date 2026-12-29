@@ -1,5 +1,6 @@
 <Glyph name="hyphen.run.left" lsb="97" width="625">
     <CharString>
+        278 105 hstem
         625 383 rmoveto
         -350 0 rlineto
         305 201 rlineto

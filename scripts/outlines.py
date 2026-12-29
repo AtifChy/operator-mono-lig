@@ -16,8 +16,11 @@ def read_outline(source):
     return width, original
 
 
-def glyph_xml(target, width, pen):
+def glyph_xml(target, width, pen, *, horizontal_edges=()):
     result = pen.getCharString(optimize=False)
+    if horizontal_edges:
+        deltas = [y - prev for y, prev in zip(horizontal_edges, [0, *horizontal_edges])]
+        result.program[:0] = [*deltas, "hstem"]
     result.private = SimpleNamespace(nominalWidthX=0, defaultWidthX=width, Subrs=[])
     bounds = BoundsPen(None)
     result.draw(bounds)

@@ -1,13 +1,14 @@
 <Glyph name="equal.run.start" lsb="88" width="625">
     <CharString>
+        152 132 111 131 hstem
         88 152 rmoveto
-        577 0 rlineto
+        562 0 rlineto
         0 132 rlineto
-        -577 0 rlineto
+        -562 0 rlineto
         0 111 rmoveto
-        577 0 rlineto
+        562 0 rlineto
         0 131 rlineto
-        -577 0 rlineto
+        -562 0 rlineto
         endchar
     </CharString>
     <Subrs/>

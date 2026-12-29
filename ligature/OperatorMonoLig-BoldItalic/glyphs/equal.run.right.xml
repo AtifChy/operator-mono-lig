@@ -1,5 +1,6 @@
 <Glyph name="equal.run.right" lsb="0" width="550">
     <CharString>
+        134 116 98 115 hstem
         111 -25 rmoveto
         360 233 rlineto
         21 114 rlineto
