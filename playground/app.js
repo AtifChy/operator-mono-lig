@@ -121,10 +121,12 @@ function theme() {
 async function start() {
   theme()
   model = monaco.editor.createModel(examples['Visual review'], 'plaintext')
+  model.updateOptions({bracketPairColorizationOptions: {enabled:false, independentColorPoolPerBracketType:false}})
   panes.forEach((pane, i) => {
     pane.dataset.name = ['Original', 'Patched', 'Fira Code'][i]
     const editor = monaco.editor.create(pane.appendChild(document.createElement('div')), {model, theme:'proof', ariaLabel:pane.dataset.name,
       automaticLayout:true, minimap:{enabled:false}, folding:false, renderLineHighlight:'none',
+      bracketPairColorization:{enabled:false}, matchBrackets:'never',
       scrollBeyondLastLine:false, lineNumbersMinChars:3, padding:{top:12,bottom:12},
       overviewRulerLanes:0, scrollbar:{verticalScrollbarSize:8,horizontalScrollbarSize:8},
       wordWrap:'off', stickyScroll:{enabled:false}, renderWhitespace:'none', links:false})

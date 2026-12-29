@@ -39,10 +39,14 @@ def hash_pair(pen, text, w, y, stroke, place):
     half = stroke * .43
     h = .56 * w
     base = y - h
+    foot = base - .19 * w
     for side in (-1, 1):
         x = center + side * .19 * w
-        polygon(pen, (x - .06*w - half, base), (x + .06*w - half, y + h),
-                (x + .06*w + half, y + h), (x - .06*w + half, base))
+        extended = "_" in text and side == 1
+        bottom = foot if extended else base
+        lean = .08*w if extended else .06*w
+        polygon(pen, (x - lean - half, bottom), (x + .06*w - half, y + h),
+                (x + .06*w + half, y + h), (x - lean + half, bottom))
     for offset in (-.19, .19):
         left, right = center - .47*w, center + .47*w
         if reverse:
@@ -52,13 +56,13 @@ def hash_pair(pen, text, w, y, stroke, place):
         rail(pen, left, right, y + offset*w, stroke)
     if "_" in text:
         end = (2.74 if text == "#_(" else 1.88) * w
-        rail(pen, center + .13*w - half, end, base + half, 2*half)
+        rail(pen, center + .11*w - half, end, foot + half, 2*half)
         if text == "#_(":
-            pen.moveTo((end, base))
-            pen.curveTo((1.96*w, base + .18*w), (1.96*w, y + .43*w), (end, y + .78*w))
+            pen.moveTo((end, foot))
+            pen.curveTo((2.03*w, foot + .4*w), (2.03*w, y + .38*w), (end, y + .78*w))
             pen.lineTo((end + half, y + .78*w - stroke))
-            pen.curveTo((2.14*w + stroke, y + .35*w), (2.14*w + stroke, base + .22*w),
-                        (end + half, base + 2*half))
+            pen.curveTo((2.03*w + stroke, y + .33*w), (2.03*w + stroke, foot + .47*w),
+                        (end + half, foot + 2*half))
             pen.closePath()
     elif text != "#=":
         char = "]" if reverse else text[-1]
