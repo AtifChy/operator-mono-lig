@@ -5,9 +5,11 @@ import math
 import sys
 from pathlib import Path
 
+import pathops
 from fontTools.agl import UV2AGL
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -17,6 +19,16 @@ import operator_arrows
 import operator_brackets
 
 REGISTRY = Path(__file__).resolve().parents[1] / "definitions" / "operators.txt"
+
+
+def merged(drawing):
+    """Resolve overlaps before CFF export so even-odd rasterizers keep the joins."""
+    path = pathops.Path()
+    drawing.replay(path.getPen())
+    path.simplify()
+    result = RecordingPen()
+    path.draw(result)
+    return result
 
 
 def polygon(pen, *points):
@@ -47,14 +59,50 @@ def hash_pair(pen, text, w, y, stroke, place):
         lean = .08*w if extended else .06*w
         polygon(pen, (x - lean - half, bottom), (x + .06*w - half, y + h),
                 (x + .06*w + half, y + h), (x - lean + half, bottom))
-    for offset in (-.19, .19):
+    # The hash rails and bracket meet on the same contour centerline.
+    # Mixing the native bracket's reverse winding with the rails can
+    # punch out holes. Use matching clockwise paths at all junctions.
+    joint = (2 - 1.28 if reverse else 1.28) * w
+    offset_y = .245 if text == "#{" else .19
+    for offset in (-offset_y, offset_y):
         left, right = center - .47*w, center + .47*w
         if reverse:
-            left = .64*w
-        elif text in ("#(", "#[", "#{", "#="):
-            right = {"#(": 1.26, "#[": 1.32, "#{": 1.51, "#=": 1.88}[text] * w
+            left = joint
+        elif text in ("#(", "#[", "#{"):
+            right = joint + (.04*w if text == "#(" else 0)
+        elif text == "#=":
+            right = 1.88*w
         rail(pen, left, right, y + offset*w, stroke)
-    if "_" in text:
+    if text in ("#[", "]#"):
+        rail(pen, joint - half, joint + half, y, 1.5*w)
+        tip = (.14 if reverse else 1.86)*w
+        for sign in (-1, 1):
+            rail(pen, min(joint, tip), max(joint, tip), y + sign*(.75*w-half), 2*half)
+    elif text == "#(":
+        end = 1.79*w
+        pen.moveTo((end, y - .79*w))
+        pen.curveTo((end-.69*w-half, y-.36*w), (end-.69*w-half, y+.36*w), (end, y+.79*w))
+        pen.lineTo((end+half, y+.79*w-stroke))
+        pen.curveTo((end-.69*w+half, y+.32*w), (end-.69*w+half, y-.32*w), (end+half, y-.79*w+stroke))
+        pen.closePath()
+    elif text == "#{":
+        # Leave an open notch at the waist between the two horizontal bars.
+        t = min(2*half, .165*w)
+        for side in (-1, 1):
+            def pt(x, dy):
+                return joint + x, y + side * dy
+            p = pen if side == 1 else ReverseContourPen(pen)
+            p.moveTo(pt(-t/2, 0))
+            p.lineTo(pt(-t/2, .45*w))
+            p.curveTo(pt(-t/2, .72*w), pt(.08*w, .76*w), pt(.36*w, .76*w))
+            p.lineTo(pt(.57*w, .76*w))
+            p.lineTo(pt(.57*w, .76*w-t))
+            p.lineTo(pt(.36*w, .76*w-t))
+            p.curveTo(pt(.08*w+t/2, .76*w-t), pt(t/2, .72*w-t), pt(t/2, .45*w))
+            p.lineTo(pt(t/2, 0))
+            p.closePath()
+        rail(pen, joint-.23*w, joint, y, t*.76)
+    elif "_" in text:
         end = (2.74 if text == "#_(" else 1.88) * w
         rail(pen, center + .11*w - half, end, foot + half, 2*half)
         if text == "#_(":
@@ -65,9 +113,7 @@ def hash_pair(pen, text, w, y, stroke, place):
                         (end + half, foot + 2*half))
             pen.closePath()
     elif text != "#=":
-        char = "]" if reverse else text[-1]
-        pos = {"]": .41, "[": 1.59, "(": 1.48, "{": 1.55}.get(char, 1.52)
-        place(char, pos*w, y, .69*w, 1.44*w)
+        place(text[-1], 1.56*w, y, .62*w, 1.36*w)
 
 
 def brace_pipe(pen, text, width, axis, stroke):
@@ -225,7 +271,7 @@ class Face:
     def hashes(self, name, count, part=None):
         # Use the same slanted stems and horizontal rails for the short
         # drawings and repeating segments. Keep the joins on the cell edges.
-        pen = T2CharStringPen(None, None)
+        pen = RecordingPen()
         w = self.width
         left = -(count - 1) * w
         x0 = left + (round(.07 * w) if part in (None, "start") else -25)
@@ -246,7 +292,9 @@ class Face:
                         (x + shift - half, self.axis + height),
                         (x + shift + half, self.axis + height),
                         (x - shift + half, self.axis - height))
-        return glyph_xml(name, w, pen, horizontal_edges=edges)
+        result = T2CharStringPen(None, None)
+        merged(pen).replay(result)
+        return glyph_xml(name, w, result, horizontal_edges=edges)
 
     def draw(self, name, text):
         if set(text) == {"#"}:
@@ -271,6 +319,8 @@ class Face:
             operator_brackets.draw(text, self.width, self.axis, place, pen, self.stroke)
         else:
             draw_group(pen, text, self.width, self.axis, self.stroke, place)
+        if "#" in text or text in ("+++", "=/=", "/==", "[|", "|]"):
+            drawing = merged(drawing)
         # Shearing a full-width underline or a bold tail can move it into a
         # neighboring cell. Fit just the overhang, leaving the advance fixed.
         bounds = BoundsPen(None)

@@ -121,8 +121,6 @@ function theme() {
 async function start() {
   theme()
   model = monaco.editor.createModel(examples['Visual review'], 'plaintext')
-  // Monaco 0.52 only applies bracket options with a model formatting change.
-  model.updateOptions({tabSize:2, indentSize:2, bracketColorizationOptions: {enabled:false, independentColorPoolPerBracketType:false}})
   panes.forEach((pane, i) => {
     pane.dataset.name = ['Original', 'Patched', 'Fira Code'][i]
     const editor = monaco.editor.create(pane.appendChild(document.createElement('div')), {model, theme:'proof', ariaLabel:pane.dataset.name,
@@ -142,6 +140,8 @@ async function start() {
       if (text && !text.includes('\n')) { $('token').value = text; inspect() }
     })
   })
+  // Apply after creating the panes, which initialize their shared model.
+  model.updateOptions({tabSize:2, indentSize:2, bracketColorizationOptions: {enabled:false, independentColorPoolPerBracketType:false}})
   await refresh()
   const categories = {
     'Waves': /~/, 'Arrows': /[<>].*[-=]|[-=].*[<>]/, 'Pipes & brackets': /[|[\]{}]/,

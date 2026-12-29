@@ -17,7 +17,7 @@ time from your font's punctuation, stroke width and italic angle. For
 example, `0xFF` uses the font's multiplication sign for `x` only when a
 hex digit follows. The underlying text stays unchanged.
 
-Use the Python interpreter that has FontTools installed. The build calls
+Use the Python interpreter that has FontTools and skia-pathops installed. The build calls
 `python` on Windows or `python3` elsewhere; set `PYTHON` to override the
 executable. Run `python scripts/audit.py --built` with uharfbuzz installed
 to check coverage against the 154-string Fira Code 6.2 sample.
@@ -121,10 +121,10 @@ Which font weight of Operator Mono do you use? Also note difference between Scre
   - **NOTE**: For Mac, the default system Python v2.7 doesn't work. Make sure you install Python 3.
 - Node.js
 - Install _fonttools_ from https://github.com/fonttools/fonttools
-  - Windows/Linux: `pip install fonttools`
+  - Windows/Linux: `pip install fonttools skia-pathops`
     - **NOTE**: For Windows you should use a console with administrative permissions if your Python sit under `C:\PythonX`
     - **NOTE**: For Linux in WSL/WSL2, ensure that _fonttools_ is added to PATH after install. Alternatively, consider installing via `sudo apt install fonttools`.
-  - Mac: `pip3 install fonttools` (from Python 3)
+  - Mac: `pip3 install fonttools skia-pathops` (from Python 3)
 
 ## Live playground
 
@@ -162,6 +162,8 @@ npm install
 
 # Windows PowerShell
 .\build.bat
+# Or run with uv to supply the Python dependencies:
+uv run --no-project --with fonttools --with skia-pathops cmd /c build.bat
 
 # Linux/Mac
 ./build.sh
