@@ -56,7 +56,27 @@ def draw(text, width, axis, place, pen, stroke):
         return
 
     mark = text.strip("<>")
-    if mark in ("|", "$", "*", "+"):
+    if mark == "$":
+        # Retain the native diagonal stem and asymmetric terminals. Join
+        # only the lower left and upper right arms, leaving the others open.
+        x = center + {"<$": .32, "$>": -.32, "<$>": 0}[text] * width
+        place("$", x, axis, width, 1.6 * width)
+        for sign, char in ((-1, "<"), (1, ">")):
+            if char not in text:
+                continue
+            def point(dx, dy):
+                return x + sign * width * dx, axis + sign * width * dy
+
+            reach = 1.16 if len(text) == 3 else .93
+            h = .46 * stroke / width
+            inset = h * hypot(reach - .32, .41) / .41
+            # Match the counterclockwise outer contour of the source dollar.
+            polygon(point(reach + inset, 0), point(.35, .405 + h),
+                    point(.23, .42 + h), point(.23, .42 - h),
+                    point(.35, .405 - h), point(reach - inset, 0),
+                    point(.49, -.36 + h), point(.49, -.36 - h))
+        return
+    if mark in ("|", "*", "+"):
         gap = (.27 if mark == "|" else .56) * width
         depth = (.72 if len(text) == 3 else .65) * width
         height = (.56 if mark == "|" else .53) * width

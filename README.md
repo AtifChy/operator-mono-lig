@@ -10,7 +10,7 @@ those found in the popular [Fira Code](https://github.com/tonsky/FiraCode) font.
 These ligatures were custom created using [Glyphs](https://glyphsapp.com/).
 There are even italic versions of the ligatures.
 
-The default build includes 157 fixed sequences and contextual rules for
+The default build includes 158 fixed sequences and contextual rules for
 long dividers, arrows and hexadecimal prefixes. The 98 operators listed in
 [`definitions/operators.txt`](definitions/operators.txt) are drawn at build
 time from your font's punctuation, stroke width and italic angle. For

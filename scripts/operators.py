@@ -356,7 +356,7 @@ class Face:
         else:
             draw_group(pen, text, self.width, self.axis, self.stroke, place)
         wave_arrow = "~" in text and ("<" in text or ">" in text)
-        if wave_arrow or "#" in text or text in ("+++", "=/=", "/==", "[|", "|]"):
+        if wave_arrow or "#" in text or "$" in text or text in ("+++", "=/=", "/==", "[|", "|]"):
             drawing = merged(drawing)
         if wave_arrow and sum(op == "moveTo" for op, _ in drawing.value) != 1:
             raise ValueError(f"Expected a single connected outline for {text}")

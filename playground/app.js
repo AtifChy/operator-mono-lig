@@ -30,6 +30,10 @@ const examples = {
   'Comments': `/*   */   /*/   /**/
 /* comment */
 //   ///   **   ***`,
+  'Functional': `<$   <$>   $>
+<*   <*>   *>
+<+   <+>   +>
+<|>  <||   <|||   ||>   |||>`,
   'Long dividers': ['-', '=', '#'].map(c => c.repeat(24)).concat(
     ['-', '='].flatMap(c => ['<'+c.repeat(23), c.repeat(23)+'>', '<'+c.repeat(22)+'>'])
   ).join('\n'),
