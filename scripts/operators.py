@@ -26,6 +26,46 @@ def polygon(pen, *points):
     pen.closePath()
 
 
+def rail(pen, left, right, y, thickness):
+    half = thickness / 2
+    polygon(pen, (left, y - half), (left, y + half),
+            (right, y + half), (right, y - half))
+
+
+def hash_pair(pen, text, w, y, stroke, place):
+    """Extend the hash rails to meet a bracket, or its leg into a baseline."""
+    reverse = text == "]#"
+    center = (1.39 if reverse else .61) * w
+    half = stroke * .43
+    h = .56 * w
+    base = y - h
+    for side in (-1, 1):
+        x = center + side * .19 * w
+        polygon(pen, (x - .06*w - half, base), (x + .06*w - half, y + h),
+                (x + .06*w + half, y + h), (x - .06*w + half, base))
+    for offset in (-.19, .19):
+        left, right = center - .47*w, center + .47*w
+        if reverse:
+            left = .64*w
+        elif text in ("#(", "#[", "#{", "#="):
+            right = {"#(": 1.26, "#[": 1.32, "#{": 1.51, "#=": 1.88}[text] * w
+        rail(pen, left, right, y + offset*w, stroke)
+    if "_" in text:
+        end = (2.74 if text == "#_(" else 1.88) * w
+        rail(pen, center + .13*w - half, end, base + half, 2*half)
+        if text == "#_(":
+            pen.moveTo((end, base))
+            pen.curveTo((1.96*w, base + .18*w), (1.96*w, y + .43*w), (end, y + .78*w))
+            pen.lineTo((end + half, y + .78*w - stroke))
+            pen.curveTo((2.14*w + stroke, y + .35*w), (2.14*w + stroke, base + .22*w),
+                        (end + half, base + 2*half))
+            pen.closePath()
+    elif text != "#=":
+        char = "]" if reverse else text[-1]
+        pos = {"]": .41, "[": 1.59, "(": 1.48, "{": 1.55}.get(char, 1.52)
+        place(char, pos*w, y, .69*w, 1.44*w)
+
+
 def draw_group(pen, text, width, axis, stroke, place):
     """Optically group punctuation, centering operators on the math axis."""
     length = len(text) * width
@@ -33,13 +73,39 @@ def draw_group(pen, text, width, axis, stroke, place):
     if text == "___":
         place("_", center, -width * .2, length, stroke, stretch=True)
         return
-    if text == "/==":
-        place("/", width * .58, axis, width * .84, width * 1.45)
-        place("=", width * 1.94, axis, width * 1.82, width, stretch=True)
+    if "#" in text:
+        hash_pair(pen, text, width, axis, stroke, place)
         return
-    if text in ("=!=", "=/=", "=:="):
+    if text in ("[|", "|]", "{|", "|}"):
+        side = 1 if text[0] == "|" else -1
+        if "[" in text or "]" in text:
+            outer = center + side * width * .63
+            inner = center - side * width * .26
+            rail(pen, outer - stroke/2, outer + stroke/2, axis, width * 1.5)
+            for sign in (-1, 1):
+                rail(pen, min(outer, inner), max(outer, inner),
+                     axis + sign * (width*.75 - stroke/2), stroke)
+        else:
+            place(text[-1] if side == 1 else text[0], center + side * width * .22,
+                  axis, width * .86, width * 1.5)
+        x = center - side * width * .49
+        polygon(pen, (x - stroke/2, axis - width*.75), (x - stroke/2, axis + width*.75),
+                (x + stroke/2, axis + width*.75), (x + stroke/2, axis - width*.75))
+        return
+    if text in ("/==", "=/="):
+        x = center if text == "=/=" else width * .6
+        half = stroke * .52
+        h = width * .77
+        dx = width * .42
+        polygon(pen, (x - dx - half, axis - h), (x + dx - half, axis + h),
+                (x + dx + half, axis + h), (x - dx + half, axis - h))
+        for offset in (-width * .2, width * .2):
+            start = width * .14 if text == "=/=" else x + offset * dx / h
+            rail(pen, start, length - width * .14, axis + offset, stroke)
+        return
+    if text in ("=!=", "=:="):
         # Keep the central symbol clear between the two equality arms.
-        gap = width * (.32 if text != "=/=" else .52)
+        gap = width * .32
         for side in (-1, 1):
             span = center - gap - .14 * width
             place("=", center + side * (gap + span / 2), axis, span, width, stretch=True)
@@ -66,8 +132,19 @@ def draw_group(pen, text, width, axis, stroke, place):
         place("/", center - side * width * .34, axis, width, width * 1.54)
         place("*", center + side * width * .34, axis, width * .66, width * .71)
         return
-    if text in ("..", "...", ":::", "**", "***", "+++"):
-        step = {".": .56, ":": .59, "*": .79, "+": .85}[text[0]] * width
+    if text == "+++":
+        rail(pen, width * .12, length - width * .12, axis, stroke)
+        for x in (center - width * .92, center, center + width * .92):
+            rail(pen, x - stroke/2, x + stroke/2, axis, width * .88)
+        return
+    if text in ("**", "***"):
+        for i in range(len(text)):
+            x = (i + .5) * width
+            y = axis + (.2 * width if i == 1 and len(text) == 3 else 0)
+            place("*", x, y, width * .94, width * .94)
+        return
+    if text in ("..", "...", ":::"):
+        step = {".": .56, ":": .59}[text[0]] * width
         for i, char in enumerate(text):
             x = center + (i - (len(text) - 1) / 2) * step
             place(char, x, None if char == "." else axis, step * .88, width * 1.2)

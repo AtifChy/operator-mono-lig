@@ -113,6 +113,8 @@ def draw(pen, text, width, axis, stroke):
         if b != end:
             pen.lineTo((b, bottom))
         edge(bottom, -1)
+        if a != start:
+            pen.lineTo((start, bottom))
         pen.closePath()
     else:
         bar(start, end, axis)
