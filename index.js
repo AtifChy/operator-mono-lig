@@ -229,8 +229,8 @@ const patchNames = (dom, ligatures, profile) => {
   updateName(PlatformId.mac, NameId.windowsFamilyName, familyNamePlat);
   updateName(PlatformId.mac, NameId.fontStyleName, names.fontStyle);
 
-  // Link the standard regular/bold quartet for legacy Windows font pickers.
-  const linked = name === 'OperatorMonoLig' && ['Book', 'Bold'].includes(familyStyle);
+  // Link each family's regular/bold quartet for legacy Windows font pickers.
+  const linked = ['Book', 'Bold'].includes(familyStyle);
   updateName(PlatformId.win, NameId.familyName, linked ? familyNamePlat : familyName);
   updateName(PlatformId.win, NameId.fontStyle, names.windowsFontStyle);
   updateName(PlatformId.win, NameId.uniqueId, uniqueId);
